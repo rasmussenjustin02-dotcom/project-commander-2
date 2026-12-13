@@ -11,6 +11,7 @@
 
 | Path | Purpose |
 |---|---|
+| `index.html` | The Project Commander app — single-file build with projects, tasks, NOVA chat, automations, and backup |
 | `launch.html` | First-run setup guide: connect OpenRouter, choose a model, and test chat |
 | `cline-config.js` | Cline / OpenRouter configuration used by the setup flow |
 | `.devcontainer/` | Development container configuration |
@@ -21,9 +22,9 @@ The companion React Native app (Android and iOS) lives in [project-commander-2-a
 
 ## Quick start
 
-1. Open `launch.html` in a browser.
-2. Follow the setup steps: enter an OpenRouter API key, choose a model, and run a test chat.
-3. Finish setup and start organizing projects.
+1. Open `index.html` in a browser to launch the app.
+2. Open `launch.html` for the guided setup: enter an OpenRouter API key, choose a model, and run a test chat.
+3. Your DashScope key for the app is entered in **Settings** and stored only in this browser's localStorage.
 
 ### API key handling
 
