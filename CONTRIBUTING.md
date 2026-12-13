@@ -27,7 +27,7 @@ Found a bug? Have a suggestion?
    git checkout -b feature/your-feature-name
    ```
 4. **Make your changes**
-5. **Test thoroughly** (open index.html in browser and test all features)
+5. **Test thoroughly** (open launch.html in browser and test all features)
 6. **Commit with a clear message**
    ```bash
    git commit -m "Add: description of your changes"

@@ -1,0 +1,8 @@
+blank_issues_enabled: true
+contact_links:
+  - name: Contributing guide
+    url: https://github.com/rasmussenjustin02-dotcom/project-commander-2/blob/main/CONTRIBUTING.md
+    about: Read this before opening a pull request.
+  - name: Code of Conduct
+    url: https://github.com/rasmussenjustin02-dotcom/project-commander-2/blob/main/CODE_OF_CONDUCT.md
+    about: Community standards for this project.
