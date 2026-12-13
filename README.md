@@ -3,7 +3,7 @@
 [![License: Apache 2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
 [![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](CONTRIBUTING.md)
 
-**Project Commander 2** is an AI-powered project management tool built around the **NOVA** persona. It is designed to help people — especially those with ADHD and executive-function challenges — organize, complete, and back up projects without the usual friction.
+**Project Commander 2** is the current version of Project Commander, succeeding the original project. It is an AI-powered project management tool built around the **NOVA** persona. It is designed to help people — especially those with ADHD and executive-function challenges — organize, complete, and back up projects without the usual friction.
 
 > Community-driven and accessible for everyone.
 
