@@ -37,6 +37,10 @@ The companion React Native app (Android and iOS) lives in [project-commander-2-a
 
 Contributions of all kinds are welcome — code, design feedback, testing, accessibility improvements, and documentation. Start with [CONTRIBUTING.md](CONTRIBUTING.md), and check the open issues for something to pick up.
 
+## Acknowledgements
+
+Built with assistance from [GitHub Copilot](https://github.com/features/copilot) and [Hugging Face Chat](https://huggingface.co/chat).
+
 ## Code of Conduct
 
 This project follows the [Contributor Covenant](CODE_OF_CONDUCT.md). Be kind, be respectful, and assume good intent.
