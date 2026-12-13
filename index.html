@@ -1,0 +1,1483 @@
+<!DOCTYPE html>
+<!--
+  Project Commander – Nova Agent & Automation Hub  (merged single-file build, 2026-10-03)
+  Merged from every Project Commander version found on Justin's box + Google Drive:
+   - Original cyberpunk "Project Commander" (skins, installer modal, YouTube capture, save/clear data)
+   - Rebuild v2 (safe rendering, Done/Reopen, persona presets + persona modal)
+   - "Project Commander / Nova 2" hub (file scanner, ops console, Nova chat commands, ambient engine,
+     JSON backup, Anti-Gravity installer, Force Halt, Google Drive toggle)
+   - "Automated Step-by-Step Execution" (projects with command steps + Run Now terminal)
+   - Gemma/Nova builds (local model via Ollama, Drive save/load, screensaver, Home Screen mode)
+   - "Agent Nova code" (Analyst / Editor / Critic / Strategist agent pipeline)
+   - "Nova Commander Health Matrix" (appointments + daily fluid/weight log)
+   - "Nova update" (multi-companion orchestration, generation parameters)
+   - "Quick, honest project commander2" (one DashScope key for chat / vision / image / video)
+  Your DashScope key is stored ONLY in this browser's localStorage (Settings). Nothing is hardcoded.
+-->
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0d0e14">
+<meta name="mobile-web-app-capable" content="yes">
+<title>Project Commander – Nova Agent &amp; Automation Hub</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='28' fill='%230d0e14' stroke='%2300ff41' stroke-width='4'/%3E%3Ccircle cx='32' cy='32' r='10' fill='%2300b3ff'/%3E%3C/svg%3E">
+<style>
+:root{--bg-color:#0d0e14;--panel-bg:#1a1c24;--panel-2:#12141b;--text-color:#e0e0e0;--muted:#9aa0ab;--accent-color:#00ff41;--secondary-accent:#00b3ff;--danger-color:#ff3333;--success:#2bd96b;--warn:#ffb020;--border-color:#333;--font-family:'Courier New',Courier,monospace;--shadow:0 0 10px rgba(0,255,65,.2);--radius:6px;--nav-h:62px}
+[data-skin="high-contrast"]{--bg-color:#000;--panel-bg:#111;--panel-2:#000;--text-color:#fff;--muted:#ddd;--accent-color:#ffff00;--secondary-accent:#00ffff;--danger-color:#ff0000;--border-color:#fff;--shadow:0 0 5px #fff}
+[data-skin="retro"]{--bg-color:#000;--panel-bg:#0a0f0a;--panel-2:#000;--text-color:#00ff00;--muted:#00aa00;--accent-color:#00ff00;--secondary-accent:#00cc66;--danger-color:#ff3300;--border-color:#004400;--shadow:none}
+[data-skin="nova"]{--bg-color:#0b0f14;--panel-bg:#131823;--panel-2:#090d12;--text-color:#cfd8ff;--muted:#9ca3b4;--accent-color:#7aa2f7;--secondary-accent:#99a9ff;--danger-color:#f7768e;--success:#9ece6a;--border-color:#1f2636;--font-family:Inter,system-ui,-apple-system,'Segoe UI',Roboto,sans-serif;--shadow:0 0 14px rgba(122,162,247,.18);--radius:10px}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{background:var(--bg-color);color:var(--text-color);font-family:var(--font-family);margin:0;font-size:15px;line-height:1.45;min-height:100vh;padding-bottom:calc(var(--nav-h) + env(safe-area-inset-bottom) + 10px);transition:background .3s,color .3s}
+a{color:var(--secondary-accent)}
+code{color:var(--accent-color)}
+header.topbar{position:sticky;top:0;z-index:50;display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;padding:10px 12px;padding-top:calc(10px + env(safe-area-inset-top));background:var(--bg-color);border-bottom:2px solid var(--accent-color)}
+.brand{display:flex;flex-direction:column;min-width:0}
+.brand h1{margin:0;font-size:1.05rem;text-transform:uppercase;letter-spacing:1.5px;text-shadow:var(--shadow);color:var(--accent-color);white-space:nowrap}
+.status-indicator{display:flex;align-items:center;gap:8px;font-weight:bold;font-size:.78rem;flex-wrap:wrap}
+.status-dot{width:12px;height:12px;background:var(--accent-color);border-radius:50%;box-shadow:0 0 10px var(--accent-color);flex:none}
+.status-dot.idle{background:var(--danger-color);box-shadow:0 0 10px var(--danger-color)}
+.header-right{display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.badge{font-size:.72rem;color:var(--secondary-accent);border:1px solid var(--border-color);padding:3px 7px;border-radius:999px;cursor:pointer;white-space:nowrap;background:transparent}
+.badge.ok{color:var(--success);border-color:var(--success)}
+.badge.warn{color:var(--warn);border-color:var(--warn)}
+.skin-btn{width:26px;height:26px;min-height:26px;padding:0;border:2px solid var(--border-color);border-radius:50%}
+.skin-btn.active{border-color:var(--text-color);outline:2px solid var(--accent-color)}
+nav#tabs{position:fixed;left:0;right:0;bottom:0;z-index:60;display:flex;background:var(--panel-bg);border-top:1px solid var(--accent-color);padding-bottom:env(safe-area-inset-bottom);overflow-x:auto;scrollbar-width:none}
+nav#tabs::-webkit-scrollbar{display:none}
+nav#tabs button{flex:1 1 0;min-width:52px;white-space:nowrap;letter-spacing:0;height:var(--nav-h);border:none;background:transparent;color:var(--muted);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:.6rem;text-transform:uppercase;padding:4px 2px;box-shadow:none}
+nav#tabs button .ico{font-size:1.25rem;line-height:1}
+nav#tabs button.active{color:var(--accent-color);background:var(--panel-2)}
+nav#tabs button:hover{background:var(--panel-2);color:var(--accent-color)}
+@media(min-width:900px){body{padding-bottom:20px}nav#tabs{position:sticky;top:0;border-top:none;border-bottom:1px solid var(--border-color)}nav#tabs button{flex-direction:row;height:46px;font-size:.8rem;gap:6px}}
+main{max-width:1200px;margin:0 auto;padding:12px}
+section.tab{display:none}
+section.tab.active{display:block;animation:fade .2s}
+@keyframes fade{from{opacity:.4}to{opacity:1}}
+.grid{display:grid;grid-template-columns:1fr;gap:12px}
+@media(min-width:760px){.grid.two{grid-template-columns:1fr 1fr}.grid.three{grid-template-columns:repeat(3,1fr)}}
+.panel{background:var(--panel-bg);border:1px solid var(--border-color);border-radius:var(--radius);padding:12px;margin-bottom:12px;box-shadow:var(--shadow);min-width:0}
+.panel h2{border-bottom:1px solid var(--accent-color);padding-bottom:5px;margin:0 0 10px;color:var(--secondary-accent);font-size:1rem;text-transform:uppercase;letter-spacing:.5px;display:flex;justify-content:space-between;align-items:center;gap:8px}
+.panel h3{margin:12px 0 6px;font-size:.92rem;color:var(--secondary-accent)}
+.muted{color:var(--muted);font-size:.85rem}
+.small{font-size:.8rem}
+button{background:var(--panel-bg);border:1px solid var(--accent-color);color:var(--accent-color);padding:9px 14px;min-height:40px;cursor:pointer;font-family:inherit;font-weight:bold;text-transform:uppercase;font-size:.8rem;border-radius:var(--radius);touch-action:manipulation}
+button:hover{background:var(--accent-color);color:var(--bg-color);box-shadow:var(--shadow)}
+button:disabled{opacity:.45;cursor:not-allowed}
+button.danger{border-color:var(--danger-color);color:var(--danger-color)}
+button.danger:hover{background:var(--danger-color);color:var(--bg-color)}
+button.ghost{border-color:var(--border-color);color:var(--text-color)}
+button.ghost:hover{border-color:var(--accent-color);color:var(--bg-color)}
+button.mini{padding:4px 9px;min-height:32px;font-size:.72rem}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+.row.end{justify-content:flex-end}
+.row > .grow{flex:1 1 180px;min-width:0}
+label{display:block;font-size:.78rem;color:var(--secondary-accent);margin:6px 0 3px;text-align:left}
+input,textarea,select{width:100%;background:var(--bg-color);border:1px solid var(--border-color);color:var(--text-color);padding:9px;font-family:inherit;font-size:16px;border-radius:var(--radius)}
+input[type=checkbox],input[type=radio]{width:auto;min-height:auto}
+input[type=range]{padding:0}
+textarea{resize:vertical;min-height:70px}
+input:focus,textarea:focus,select:focus{outline:none;border-color:var(--accent-color)}
+.field{margin-bottom:8px}
+.stat{display:flex;flex-direction:column;align-items:center;justify-content:center;padding:10px;border:1px dashed var(--border-color);border-radius:var(--radius);min-height:70px;text-align:center}
+.stat b{font-size:1.5rem;color:var(--accent-color)}
+.stats{display:grid;grid-template-columns:repeat(2,1fr);gap:8px}
+@media(min-width:600px){.stats{grid-template-columns:repeat(4,1fr)}}
+.project-item,.list-item{display:flex;justify-content:space-between;align-items:flex-start;padding:10px 4px;border-bottom:1px dashed var(--border-color);gap:10px}
+.project-item:last-child,.list-item:last-child{border-bottom:none}
+.project-info{display:flex;flex-direction:column;gap:3px;min-width:0;flex:1}
+.project-title{font-weight:bold;word-break:break-word}
+.project-desc{font-size:.85em;opacity:.85;word-break:break-word;white-space:pre-wrap}
+.project-meta{font-size:.76em;color:var(--secondary-accent)}
+.finished .project-title{text-decoration:line-through;opacity:.6}
+.actions{display:flex;gap:5px;flex-wrap:wrap;justify-content:flex-end;flex:none;max-width:52%}
+.steps{margin:6px 0 0;padding:0;list-style:none;font-size:.8rem}
+.steps li{padding:3px 6px;border-left:3px solid var(--border-color);margin:3px 0;word-break:break-word}
+.steps li.running{border-color:var(--warn);color:var(--warn)}
+.steps li.success{border-color:var(--success)}
+.steps li.error{border-color:var(--danger-color);color:var(--danger-color)}
+.console{background:var(--bg-color);border:1px solid var(--border-color);height:200px;overflow-y:auto;padding:8px;font-size:.8rem;color:var(--accent-color);font-family:'Courier New',monospace;border-radius:var(--radius);word-break:break-word}
+.log-entry{margin-bottom:4px}
+.log-time{color:var(--secondary-accent);margin-right:5px}
+.log-entry.err{color:var(--danger-color)}
+.log-entry.warn{color:var(--warn)}
+.modal{display:none;position:fixed;inset:0;background:rgba(0,0,0,.8);justify-content:center;align-items:flex-end;z-index:1000;padding:0}
+.modal.open{display:flex}
+.modal-content{background:var(--panel-bg);border:2px solid var(--accent-color);padding:16px;width:100%;max-width:560px;max-height:92vh;overflow-y:auto;border-radius:12px 12px 0 0;padding-bottom:calc(16px + env(safe-area-inset-bottom))}
+@media(min-width:700px){.modal{align-items:center}.modal-content{border-radius:var(--radius)}}
+.modal-content h2{margin-top:0;color:var(--secondary-accent);font-size:1.05rem;text-transform:uppercase}
+.modal-content.wide{max-width:980px;height:88vh;display:flex;flex-direction:column}
+.modal-content.wide iframe{flex:1;width:100%;border:1px solid var(--border-color);background:#fff;border-radius:var(--radius)}
+#chatHistory{height:min(56vh,520px);overflow-y:auto;display:flex;flex-direction:column;gap:8px;padding:8px;background:var(--panel-2);border:1px solid var(--border-color);border-radius:var(--radius)}
+.msg{padding:8px 11px;border-radius:10px;max-width:88%;font-size:.92rem;white-space:pre-wrap;word-break:break-word}
+.msg.bot{background:rgba(0,179,255,.08);border-left:3px solid var(--secondary-accent);align-self:flex-start}
+.msg.user{background:rgba(0,255,65,.09);border-right:3px solid var(--accent-color);align-self:flex-end}
+.msg.sys{align-self:center;font-size:.75rem;color:var(--muted);background:transparent}
+.msg .who{display:block;font-size:.7rem;color:var(--secondary-accent);margin-bottom:2px;text-transform:uppercase}
+.msg img{max-width:180px;border-radius:6px;display:block;margin-top:6px}
+.chat-input{display:flex;gap:6px;margin-top:8px;align-items:flex-end}
+.chat-input textarea{min-height:44px;height:44px;flex:1}
+.avatar-wrap{display:flex;justify-content:center;align-items:center;padding:18px 0;background:var(--panel-2);border-radius:var(--radius);position:relative;min-height:140px}
+.avatar-glow{width:100px;height:100px;border-radius:50%;background:radial-gradient(circle,var(--accent-color) 0%,transparent 70%);box-shadow:0 0 20px var(--accent-color);animation:pulse 3s infinite ease-in-out;background-size:cover;background-position:center}
+.avatar-label{position:absolute;font-size:.78rem;font-weight:bold;color:#fff;text-shadow:0 0 6px #000}
+@keyframes pulse{0%,100%{transform:scale(.95);opacity:.65}50%{transform:scale(1.05);opacity:1}}
+.agent-card{border:1px solid var(--border-color);border-radius:var(--radius);padding:10px;margin-bottom:8px;background:var(--panel-2)}
+.agent-card.active{border-color:var(--accent-color);box-shadow:var(--shadow)}
+.agent-card .title{display:flex;justify-content:space-between;gap:6px;align-items:center;font-weight:bold}
+.agent-out{white-space:pre-wrap;font-size:.85rem;border-left:3px solid var(--secondary-accent);padding:6px 8px;margin:6px 0;background:var(--panel-2);word-break:break-word}
+.gallery{display:grid;grid-template-columns:repeat(auto-fill,minmax(140px,1fr));gap:8px}
+.gallery .g{border:1px solid var(--border-color);border-radius:var(--radius);overflow:hidden;background:var(--panel-2);font-size:.72rem}
+.gallery img,.gallery video{width:100%;display:block;aspect-ratio:1/1;object-fit:cover;background:#000}
+.gallery .cap{padding:4px 6px;word-break:break-word}
+.preview{max-width:100%;max-height:340px;border-radius:var(--radius);border:1px solid var(--border-color);margin-top:8px;display:block}
+.hidden{display:none!important}
+.pill{display:inline-block;font-size:.7rem;padding:1px 7px;border-radius:999px;border:1px solid var(--border-color);color:var(--muted)}
+.pill.ok{color:var(--success);border-color:var(--success)}
+.pill.bad{color:var(--danger-color);border-color:var(--danger-color)}
+.pill.warn{color:var(--warn);border-color:var(--warn)}
+details{border:1px dashed var(--border-color);border-radius:var(--radius);padding:6px 10px;margin:8px 0}
+details summary{cursor:pointer;color:var(--secondary-accent);font-weight:bold;font-size:.85rem}
+.note{font-size:.8rem;color:var(--muted);border-left:3px solid var(--warn);padding:6px 8px;background:var(--panel-2);margin:8px 0}
+#toast{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(var(--nav-h) + 18px + env(safe-area-inset-bottom));background:var(--panel-bg);color:var(--text-color);border:1px solid var(--accent-color);padding:9px 14px;border-radius:999px;z-index:2000;font-size:.85rem;opacity:0;pointer-events:none;transition:opacity .25s;max-width:90vw;text-align:center}
+#toast.show{opacity:1}
+#homeScreen{position:fixed;inset:0;background:#000;z-index:3000;display:none;flex-direction:column;align-items:center;justify-content:center;gap:14px;color:#fff;text-align:center;padding:20px}
+#homeScreen.open{display:flex}
+#homeScreen .big-avatar{width:min(62vw,320px);height:min(62vw,320px);border-radius:50%;background:radial-gradient(circle,var(--accent-color) 0%,transparent 70%);box-shadow:0 0 50px var(--accent-color);animation:pulse 4s infinite ease-in-out;background-size:cover;background-position:center}
+#homeScreen .clock{font-size:3rem;font-weight:bold;letter-spacing:2px;font-family:var(--font-family)}
+#homeScreen .sub{color:#aaa;font-size:.9rem}
+.progress{height:6px;background:var(--panel-2);border-radius:3px;overflow:hidden;margin-top:6px}
+.progress > div{height:100%;width:0;background:var(--accent-color);transition:width .4s}
+.kv{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;font-size:.82rem}
+.kv span:nth-child(odd){color:var(--muted)}
+</style>
+</head>
+<body>
+<header class="topbar">
+  <div class="brand">
+    <h1>Project Commander</h1>
+    <div class="status-indicator"><div class="status-dot" id="status-dot"></div><span id="status-text">SYSTEM ONLINE</span>
+      <span id="persona-badge" class="badge" onclick="openPersonaModal()" title="Active persona"></span>
+      <span id="provider-badge" class="badge" onclick="showTab('settings')" title="AI provider"></span>
+    </div>
+  </div>
+  <div class="header-right">
+    <button onclick="setSkin('default')" class="skin-btn" data-skin-btn="default" title="Cyberpunk Dark" style="background:#00ff41" aria-label="Cyberpunk skin"></button>
+    <button onclick="setSkin('nova')" class="skin-btn" data-skin-btn="nova" title="Nova Blue" style="background:#7aa2f7" aria-label="Nova skin"></button>
+    <button onclick="setSkin('high-contrast')" class="skin-btn" data-skin-btn="high-contrast" title="High Contrast" style="background:#ffff00" aria-label="High contrast skin"></button>
+    <button onclick="setSkin('retro')" class="skin-btn" data-skin-btn="retro" title="Retro Green" style="background:#004400" aria-label="Retro skin"></button>
+  </div>
+</header>
+
+<nav id="tabs">
+  <button data-tab="home" class="active"><span class="ico">🛰️</span>Hub</button>
+  <button data-tab="projects"><span class="ico">📁</span>Projects</button>
+  <button data-tab="agents"><span class="ico">🤖</span>Agents</button>
+  <button data-tab="chat"><span class="ico">💬</span>Nova</button>
+  <button data-tab="studio"><span class="ico">🎨</span>Studio</button>
+  <button data-tab="health"><span class="ico">❤️</span>Health</button>
+  <button data-tab="settings"><span class="ico">⚙️</span>Settings</button>
+</nav>
+
+<main>
+<!-- ===================== HUB ===================== -->
+<section class="tab active" id="tab-home">
+  <div class="panel">
+    <h2>Mission Status <span class="pill" id="home-provider-pill">offline</span></h2>
+    <div class="stats">
+      <div class="stat"><b id="st-active">0</b><span class="small">Active</span></div>
+      <div class="stat"><b id="st-finished">0</b><span class="small">Finished</span></div>
+      <div class="stat"><b id="st-agents">0</b><span class="small">Agents</span></div>
+      <div class="stat"><b id="st-apps">0</b><span class="small">Installed apps</span></div>
+    </div>
+    <div class="row" style="margin-top:10px">
+      <button onclick="openProjectModal()">+ Install Project</button>
+      <button class="ghost" onclick="showTab('projects');document.getElementById('scan-input').click()">🔍 Scan files</button>
+      <button class="ghost" onclick="runInstallationHub()">⚡ Anti-Gravity Installer</button>
+      <button class="ghost" onclick="openHomeScreen()">🌙 Home Screen</button>
+    </div>
+  </div>
+  <div class="grid two">
+    <div class="panel">
+      <h2>Unfinished Tasks</h2>
+      <div id="unfinished-list"></div>
+    </div>
+    <div class="panel">
+      <h2>Core Operations Console</h2>
+      <div id="console-output" class="console"></div>
+      <div class="row" style="margin-top:8px">
+        <button class="mini ghost" onclick="clearLog()">Clear Log</button>
+        <button class="mini ghost" onclick="downloadBackup()">Export State</button>
+        <button class="mini ghost" id="btnDrive" onclick="driveSaveBackup()">☁️ Save to Drive</button>
+        <button class="mini danger" onclick="emergencyStop()">Force Halt Systems</button>
+      </div>
+    </div>
+  </div>
+  <div class="grid two">
+    <div class="panel">
+      <h2>Persona Status Card</h2>
+      <div class="avatar-wrap"><div class="avatar-glow" id="avatar-glow"></div><div class="avatar-label" id="avatar-label">NOVA ACTIVE</div></div>
+      <div class="row" style="margin-top:8px"><button class="ghost grow" onclick="openPersonaModal()">Persona</button><button class="ghost grow" onclick="showTab('chat')">Talk to Nova</button></div>
+    </div>
+    <div class="panel">
+      <h2>Ambient Engine</h2>
+      <p class="muted">Low-frequency filtered noise backdrop (generated in-browser), or loop your own audio file.</p>
+      <button id="btnAudio" class="ghost" style="width:100%" onclick="toggleAmbientAudio()">🔊 Play Low-Noise Backdrop</button>
+      <label for="ambient-file">Custom loop (optional, not uploaded anywhere)</label>
+      <input type="file" id="ambient-file" accept="audio/*">
+      <label for="ambient-vol">Volume</label>
+      <input type="range" id="ambient-vol" min="0" max="0.3" step="0.01" value="0.05">
+    </div>
+  </div>
+</section>
+
+<!-- ===================== PROJECTS ===================== -->
+<section class="tab" id="tab-projects">
+  <div class="panel">
+    <h2>Active Projects <span class="pill" id="proj-count">0</span></h2>
+    <div class="row">
+      <button onclick="openProjectModal()">Install Project</button>
+      <button class="ghost" onclick="runScrape()">Capture YouTube</button>
+      <button class="ghost" onclick="saveToLocalStorage()">Save Data</button>
+      <button class="danger" onclick="clearData()">Clear Data</button>
+    </div>
+    <div class="row" style="margin-top:8px">
+      <input class="grow" id="proj-search" placeholder="Search projects…" oninput="renderProjects()">
+      <select id="proj-filter" style="width:auto" onchange="renderProjects()">
+        <option value="all">All</option><option value="active">Active</option><option value="finished">Finished</option>
+      </select>
+    </div>
+    <div id="active-projects" style="margin-top:6px"></div>
+  </div>
+  <div class="panel">
+    <h2>Run Terminal</h2>
+    <div id="terminal" class="console" style="height:150px"><div class="log-entry">&gt; Terminal ready… (steps are tracked/simulated in-browser; real commands must run on your machine or server)</div></div>
+  </div>
+  <div class="grid two">
+    <div class="panel">
+      <h2>Local File Scanner</h2>
+      <p class="muted">Pick HTML/TXT files (e.g. from Downloads). Commander checks each one for signs it's unfinished or cut off (missing &lt;/html&gt;, unbalanced tags/braces, markdown fences) and lets you complete or delete it.</p>
+      <input type="file" id="scan-input" multiple accept=".html,.htm,.txt,.md,text/html,text/plain">
+      <div id="fileList" style="margin-top:8px"><div class="muted">No scan active. Choose files to scan.</div></div>
+    </div>
+    <div class="panel">
+      <h2>Installed HTML Apps <span class="pill" id="apps-count">0</span></h2>
+      <p class="muted">Install a single-file .html app and launch it here in a locked sandbox (it can't read your key or data).</p>
+      <input type="file" id="install-input" accept=".html,.htm,text/html">
+      <div id="apps-list" style="margin-top:8px"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== AGENTS ===================== -->
+<section class="tab" id="tab-agents">
+  <div class="grid two">
+    <div class="panel">
+      <h2>Agents &amp; Companions <button class="mini" onclick="openAgentModal()">+ Agent</button></h2>
+      <p class="muted">The active agent answers in Nova chat. Every agent has its own role, instructions and generation settings.</p>
+      <div id="agents-list"></div>
+    </div>
+    <div class="panel">
+      <h2>Automation Pipeline</h2>
+      <p class="muted">Run text or a file through several agents in order (default: Analyst → Editor → Critic → Strategist). Uses your AI provider; offline mode gives simulated output.</p>
+      <label for="pipe-input">Input</label>
+      <textarea id="pipe-input" rows="5" placeholder="Paste notes, code, an email…"></textarea>
+      <div class="row"><input type="file" id="pipe-file" accept=".txt,.md,.html,.js,.py,.json,.csv,text/*" class="grow"></div>
+      <label>Agents in this run</label>
+      <div id="pipe-agents" class="row"></div>
+      <div class="row" style="margin-top:8px"><button id="pipe-run" onclick="runPipeline()">▶ Run Pipeline</button><button class="ghost" onclick="pipeStop=true">Stop</button><button class="ghost" onclick="document.getElementById('pipe-output').innerHTML=''">Clear</button></div>
+      <div id="pipe-output" style="margin-top:8px"></div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== CHAT ===================== -->
+<section class="tab" id="tab-chat">
+  <div class="panel">
+    <h2>Direct Link: <span id="chat-agent-name">Nova</span>
+      <select id="chat-agent" style="width:auto;max-width:48%;font-size:.8rem;padding:5px" onchange="setActiveAgent(this.value)"></select></h2>
+    <div id="chatHistory"></div>
+    <div id="chat-attach-preview" class="row hidden" style="margin-top:6px"><img id="chat-attach-img" style="max-height:60px;border-radius:6px" alt=""><span class="muted small">Image attached (sent to the vision model)</span><button class="mini ghost" onclick="clearChatAttach()">✕</button></div>
+    <div class="chat-input">
+      <label class="hidden" for="userInput">Message</label>
+      <button class="ghost" title="Attach image for vision" onclick="document.getElementById('chat-file').click()" style="padding:9px 11px">📎</button>
+      <input type="file" id="chat-file" accept="image/*" class="hidden">
+      <textarea id="userInput" placeholder="Message Nova or type /help…"></textarea>
+      <button id="chat-send" onclick="sendToNova()">Send</button>
+    </div>
+    <div class="row" style="margin-top:6px"><span class="muted small" id="chat-hint">Commands: /help /scan /backup /clear /new &lt;name&gt; /done &lt;name&gt; /delete &lt;name&gt; /run &lt;name&gt; /image &lt;prompt&gt; /video &lt;prompt&gt; /health</span></div>
+    <div class="row end"><button class="mini ghost" onclick="clearChat()">Clear chat</button></div>
+  </div>
+</section>
+
+<!-- ===================== STUDIO ===================== -->
+<section class="tab" id="tab-studio">
+  <div class="note" id="studio-note">Image, video and vision use your DashScope key (Settings). Image and video jobs are async: Commander submits a task and polls until it finishes. On the international endpoint, polling only works through <code>proxy.js</code> (browser CORS). Result links from DashScope expire after about 24h, so download anything you want to keep.</div>
+  <div class="grid two">
+    <div class="panel">
+      <h2>Image Generation</h2>
+      <label for="img-prompt">Prompt</label>
+      <textarea id="img-prompt" rows="3" placeholder="A neon city skyline at night, cinematic"></textarea>
+      <div class="row">
+        <div class="grow"><label for="img-size">Size</label><select id="img-size"><option>1024*1024</option><option>720*1280</option><option>1280*720</option><option>768*1152</option></select></div>
+        <div class="grow"><label for="img-neg">Negative prompt (optional)</label><input id="img-neg" placeholder="blurry, low quality"></div>
+      </div>
+      <div class="row" style="margin-top:8px"><button id="img-btn" onclick="studioImage()">Generate Image</button><span id="img-status" class="muted small"></span></div>
+      <div class="progress"><div id="img-prog"></div></div>
+      <img id="img-result" class="preview hidden" alt="Generated image">
+    </div>
+    <div class="panel">
+      <h2>Video Generation</h2>
+      <label for="vid-prompt">Prompt</label>
+      <textarea id="vid-prompt" rows="3" placeholder="A rocket lifting off at dawn, slow motion"></textarea>
+      <div class="row">
+        <div class="grow"><label for="vid-size">Resolution</label><select id="vid-size"><option value="">Model default</option><option>1280*720</option><option>720*1280</option><option>832*480</option><option>480*832</option></select></div>
+      </div>
+      <div class="row" style="margin-top:8px"><button id="vid-btn" onclick="studioVideo()">Generate Video</button><button class="ghost" onclick="cancelJobs=true">Cancel</button><span id="vid-status" class="muted small"></span></div>
+      <div class="progress"><div id="vid-prog"></div></div>
+      <video id="vid-result" class="preview hidden" controls playsinline></video>
+    </div>
+  </div>
+  <div class="panel">
+    <h2>Vision (Image Understanding)</h2>
+    <div class="grid two">
+      <div>
+        <label for="vis-file">Image file</label><input type="file" id="vis-file" accept="image/*">
+        <label for="vis-url">…or image URL</label><input id="vis-url" placeholder="https://…">
+        <label for="vis-q">Question</label><input id="vis-q" value="What is in this image? Describe it briefly.">
+        <div class="row" style="margin-top:8px"><button id="vis-btn" onclick="studioVision()">Analyze</button><span id="vis-status" class="muted small"></span></div>
+      </div>
+      <div><img id="vis-preview" class="preview hidden" alt="Image to analyze"><div id="vis-answer" class="agent-out hidden"></div></div>
+    </div>
+  </div>
+  <div class="panel">
+    <h2>Gallery <button class="mini ghost" onclick="clearGallery()">Clear</button></h2>
+    <div id="gallery" class="gallery"></div>
+  </div>
+</section>
+
+<!-- ===================== HEALTH ===================== -->
+<section class="tab" id="tab-health">
+  <div class="grid two">
+    <div class="panel">
+      <h2>Appointment Tracking</h2>
+      <div class="field"><label for="ap-title">What / who</label><input id="ap-title" placeholder="e.g. Cardiology consult"></div>
+      <div class="row">
+        <div class="grow"><label for="ap-when">When</label><input id="ap-when" type="datetime-local"></div>
+        <div class="grow"><label for="ap-status">Status</label><select id="ap-status"><option>Pending</option><option>Confirmed</option><option>Done</option><option>Missed</option></select></div>
+      </div>
+      <div class="field"><label for="ap-where">Where</label><input id="ap-where" placeholder="Clinic / address"></div>
+      <div class="row"><button onclick="addAppointment()">Add Appointment</button></div>
+      <div id="ap-list" style="margin-top:8px"></div>
+    </div>
+    <div class="panel">
+      <h2>Daily Fluid &amp; Weight Log</h2>
+      <div class="row">
+        <div class="grow"><label for="hl-weight">Morning weight (kg)</label><input id="hl-weight" type="number" step="0.1" inputmode="decimal" placeholder="e.g. 92.4"></div>
+        <div class="grow"><label for="hl-fluid">Fluid intake (L, optional)</label><input id="hl-fluid" type="number" step="0.1" inputmode="decimal"></div>
+      </div>
+      <div class="field"><label for="hl-note">Note (swelling, symptoms…)</label><input id="hl-note"></div>
+      <div class="row"><button onclick="addHealthLog('normal')">Log Normal</button><button class="danger" onclick="addHealthLog('spike')">Log Swelling / Spike</button></div>
+      <div id="hl-trend" class="muted small" style="margin-top:8px"></div>
+      <div id="hl-list" style="margin-top:6px"></div>
+      <div class="note">Personal tracker only, not medical advice. Contact your doctor if swelling or weight changes suddenly.</div>
+    </div>
+  </div>
+</section>
+
+<!-- ===================== SETTINGS ===================== -->
+<section class="tab" id="tab-settings">
+  <div class="grid two">
+    <div class="panel">
+      <h2>AI Provider</h2>
+      <label for="set-provider">Chat provider</label>
+      <select id="set-provider">
+        <option value="dashscope">Qwen via DashScope (one key: chat, vision, image, video)</option>
+        <option value="ollama">Ollama (your own server or PC)</option>
+        <option value="offline">Offline (built-in commands only)</option>
+      </select>
+      <h3>DashScope (Alibaba Cloud Model Studio)</h3>
+      <label for="set-key">API key (DASHSCOPE_API_KEY), kept only in this browser's localStorage</label>
+      <div class="row"><input id="set-key" type="password" autocomplete="off" placeholder="sk-…" class="grow"><button class="mini ghost" onclick="toggleKeyVis()">👁</button></div>
+      <div class="row">
+        <div class="grow"><label for="set-region">Region</label><select id="set-region"><option value="intl">International (Singapore) – dashscope-intl.aliyuncs.com</option><option value="cn">Mainland China (Beijing) – dashscope.aliyuncs.com</option></select></div>
+      </div>
+      <div class="row">
+        <div class="grow"><label for="set-conn">Connection</label><select id="set-conn"><option value="direct">Direct from browser</option><option value="proxy">Through proxy.js (fixes CORS)</option></select></div>
+        <div class="grow"><label for="set-proxy">Proxy URL</label><input id="set-proxy" placeholder="http://localhost:8787"></div>
+      </div>
+      <div class="field"><label for="set-proxytoken">Proxy token (only if you set PROXY_TOKEN on the proxy)</label><input id="set-proxytoken" type="password" autocomplete="off"></div>
+      <div class="note">Tested 3 Oct 2026: on the <b>international</b> endpoint, chat, vision and <i>submitting</i> image/video tasks work straight from the browser, but checking task results (<code>GET /tasks</code>) is blocked by CORS. For image/video on international, run <code>proxy.js</code> (next to this file) and set Connection to "Through proxy.js". The mainland endpoint allowed all calls from the browser. If you see "Failed to fetch", use the proxy.</div>
+      <div class="row">
+        <div class="grow"><label for="set-chatModel">Chat model</label><input id="set-chatModel" list="dl-chat"></div>
+        <div class="grow"><label for="set-visionModel">Vision model</label><input id="set-visionModel" list="dl-vision"></div>
+      </div>
+      <div class="row">
+        <div class="grow"><label for="set-imageModel">Image model</label><input id="set-imageModel" list="dl-image"></div>
+        <div class="grow"><label for="set-videoModel">Video model</label><input id="set-videoModel" list="dl-video"></div>
+      </div>
+      <datalist id="dl-chat"><option value="qwen-plus"><option value="qwen-max"><option value="qwen-turbo"><option value="qwen-flash"><option value="qwen3-max"></datalist>
+      <datalist id="dl-vision"><option value="qwen-vl-plus"><option value="qwen-vl-max"><option value="qwen3-vl-plus"></datalist>
+      <datalist id="dl-image"><option value="wanx-v1"><option value="wanx2.1-t2i-turbo"><option value="wanx2.1-t2i-plus"><option value="wan2.2-t2i-flash"><option value="wan2.5-t2i-preview"><option value="qwen-image-plus"></datalist>
+      <datalist id="dl-video"><option value="wanx2.1-t2v-turbo"><option value="wanx2.1-t2v-plus"><option value="wan2.2-t2v-plus"><option value="wan2.5-t2v-preview"></datalist>
+      <details><summary>Advanced: custom base URLs</summary>
+        <label for="set-ovOpenai">OpenAI-compatible base (chat/vision), blank = automatic</label><input id="set-ovOpenai" placeholder="https://dashscope-intl.aliyuncs.com/compatible-mode/v1">
+        <label for="set-ovApi">DashScope API base (image/video/tasks), blank = automatic</label><input id="set-ovApi" placeholder="https://dashscope-intl.aliyuncs.com/api/v1">
+      </details>
+      <h3>Ollama (local / your server)</h3>
+      <div class="row">
+        <div class="grow"><label for="set-ollamaUrl">Server URL</label><input id="set-ollamaUrl" placeholder="http://YOUR-SERVER-IP:11434"></div>
+        <div class="grow"><label for="set-ollamaModel">Model</label><input id="set-ollamaModel" placeholder="gemma2:2b"></div>
+      </div>
+      <div class="note">Ollama needs <code>OLLAMA_ORIGINS</code> set to allow this page and <code>OLLAMA_HOST=0.0.0.0</code> to be reachable from your phone. If this page is opened over https, an http Ollama URL will be blocked as mixed content.</div>
+      <h3>Generation parameters</h3>
+      <div class="row">
+        <div class="grow"><label for="set-temp">Temperature <span id="v-temp"></span></label><input id="set-temp" type="range" min="0" max="1.5" step="0.05"></div>
+        <div class="grow"><label for="set-topp">Top-p <span id="v-topp"></span></label><input id="set-topp" type="range" min="0.1" max="0.99" step="0.01"></div>
+        <div class="grow"><label for="set-rep">Repeat penalty (Ollama) <span id="v-rep"></span></label><input id="set-rep" type="range" min="1" max="1.5" step="0.01"></div>
+      </div>
+      <div class="row" style="margin-top:10px"><button id="set-save" onclick="saveSettings()">Save Settings</button><button class="danger" onclick="forgetKey()">Forget Key</button></div>
+      <h3>Connection tests</h3>
+      <div class="row">
+        <button class="ghost mini" onclick="testChatConn()">Test Chat</button>
+        <button class="ghost mini" onclick="testImageConn()">Test Image task</button>
+        <button class="ghost mini" onclick="testVideoConn()">Test Video task</button>
+        <button class="ghost mini" onclick="testOllama()">Test Ollama</button>
+        <button class="ghost mini" onclick="testProxy()">Test Proxy</button>
+      </div>
+      <div id="test-results" class="kv" style="margin-top:8px"></div>
+    </div>
+    <div>
+      <div class="panel">
+        <h2>Persona</h2>
+        <p class="muted">Active persona: <b id="set-persona-name"></b></p>
+        <button class="ghost" onclick="openPersonaModal()">Edit Persona</button>
+        <h3>Avatar (Persona card + Home Screen)</h3>
+        <input type="file" id="avatar-file" accept="image/*">
+        <div class="row" style="margin-top:6px"><button class="mini ghost" onclick="clearAvatar()">Use glow avatar</button></div>
+      </div>
+      <div class="panel">
+        <h2>Backup &amp; Google Drive</h2>
+        <p class="muted">Backups include projects, agents, persona, chat, health and settings. Your API key is <b>never</b> included.</p>
+        <div class="row"><button class="ghost" onclick="downloadBackup()">Export JSON</button><button class="ghost" onclick="document.getElementById('import-file').click()">Import JSON</button><input type="file" id="import-file" accept=".json,application/json" class="hidden"></div>
+        <h3>Google Drive sync (optional)</h3>
+        <label for="set-driveClient">Google OAuth Client ID (Web application)</label>
+        <input id="set-driveClient" placeholder="xxxxxxxx.apps.googleusercontent.com">
+        <div class="note">Drive sync needs your own OAuth Client ID (Google Cloud Console → Credentials) with this page's origin added. It uses the limited <code>drive.file</code> scope, so it can only see files it created.</div>
+        <div class="row"><button class="ghost" onclick="driveSaveBackup()">☁️ Save to Drive</button><button class="ghost" onclick="driveLoadBackup()">☁️ Load latest from Drive</button></div>
+        <div id="drive-status" class="muted small"></div>
+      </div>
+      <div class="panel">
+        <h2>Data</h2>
+        <div class="row"><button class="danger" onclick="factoryReset()">Reset everything</button></div>
+        <p class="muted small">Storage: <span id="storage-used"></span></p>
+      </div>
+    </div>
+  </div>
+</section>
+</main>
+
+<!-- ===================== MODALS ===================== -->
+<div id="projectModal" class="modal" role="dialog" aria-modal="true">
+  <div class="modal-content">
+    <h2 id="pm-title">Project Commander</h2>
+    <p class="muted" id="pm-sub">What would you like to build today?</p>
+    <input type="hidden" id="pm-id">
+    <label for="project-name">Project name</label>
+    <input type="text" id="project-name" placeholder="Project Name (e.g. Data Miner)">
+    <label for="project-desc">Description / goals</label>
+    <textarea id="project-desc" placeholder="Description / Goals..."></textarea>
+    <label for="project-steps">Steps / commands (one per line, optional)</label>
+    <textarea id="project-steps" placeholder="npm install&#10;npm run build"></textarea>
+    <div class="row">
+      <div class="grow"><label for="project-status">Status</label><select id="project-status"><option>Active</option><option>Finished</option></select></div>
+      <div class="grow"><label for="project-agent">Owner agent</label><select id="project-agent"></select></div>
+    </div>
+    <div class="row end" style="margin-top:14px">
+      <button onclick="saveProjectFromModal()" id="pm-save">Initialize</button>
+      <button onclick="closeModal('projectModal')" class="danger">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<div id="personaModal" class="modal" role="dialog" aria-modal="true">
+  <div class="modal-content">
+    <h2>Persona</h2>
+    <p class="muted">Who should Project Commander be?</p>
+    <label for="persona-preset">Preset</label>
+    <select id="persona-preset" onchange="loadPreset(this.value)"></select>
+    <label for="persona-name">Name</label>
+    <input type="text" id="persona-name" placeholder="e.g. Commander">
+    <label for="persona-style">Personality / instructions</label>
+    <textarea id="persona-style" rows="5" placeholder="How it talks and behaves..."></textarea>
+    <div class="row end" style="margin-top:14px">
+      <button onclick="savePersona()">Save Persona</button>
+      <button onclick="closeModal('personaModal')" class="danger">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<div id="agentModal" class="modal" role="dialog" aria-modal="true">
+  <div class="modal-content">
+    <h2 id="am-title">New Agent</h2>
+    <input type="hidden" id="am-id">
+    <div class="row">
+      <div class="grow"><label for="am-name">Name</label><input id="am-name" placeholder="e.g. Coy"></div>
+      <div class="grow"><label for="am-role">Role</label><input id="am-role" placeholder="e.g. Researcher"></div>
+    </div>
+    <label for="am-prompt">Instructions (system prompt)</label>
+    <textarea id="am-prompt" rows="5"></textarea>
+    <div class="row">
+      <div class="grow"><label for="am-temp">Temperature (blank = global)</label><input id="am-temp" type="number" step="0.05" min="0" max="1.5"></div>
+      <div class="grow"><label for="am-model">Chat model override (blank = global)</label><input id="am-model" list="dl-chat"></div>
+    </div>
+    <label><input type="checkbox" id="am-pipe"> Include in pipeline by default</label>
+    <div class="row end" style="margin-top:14px">
+      <button onclick="saveAgentFromModal()">Save Agent</button>
+      <button onclick="closeModal('agentModal')" class="danger">Cancel</button>
+    </div>
+  </div>
+</div>
+
+<div id="appModal" class="modal" role="dialog" aria-modal="true">
+  <div class="modal-content wide">
+    <div class="row" style="justify-content:space-between;margin-bottom:8px"><b id="app-title">App</b><button class="danger mini" onclick="closeApp()">Close</button></div>
+    <iframe id="app-frame" sandbox="allow-scripts allow-forms allow-modals allow-popups" title="Installed app"></iframe>
+  </div>
+</div>
+
+<div id="homeScreen" onclick="if(event.target.id==='homeScreen')closeHomeScreen()">
+  <div class="big-avatar" id="hs-avatar"></div>
+  <div class="clock" id="hs-clock">--:--</div>
+  <div class="sub" id="hs-sub">Nova standing by</div>
+  <div class="row" style="justify-content:center">
+    <button class="ghost" onclick="toggleAmbientAudio()" id="hs-audio">🔊 Ambient</button>
+    <button class="danger" onclick="closeHomeScreen()">Exit</button>
+  </div>
+  <div class="sub small">Screen stays awake while open (where supported). Tap outside the buttons to exit.</div>
+</div>
+
+<div id="toast"></div>
+<script>
+'use strict';
+/* =========================================================
+   Storage + state
+   ========================================================= */
+const K = {
+  projects:'pc_projects', agents:'pc_agents', activeAgent:'pc_active_agent', chat:'pc_chat', settings:'pc_settings',
+  key:'pc_dashscope_key', persona:'commander_persona', skin:'commander_skin', health:'pc_health', gallery:'pc_gallery',
+  log:'pc_log', avatar:'pc_avatar', scan:'nova_projects_data'
+};
+function load(k, d){ try{ const v = JSON.parse(localStorage.getItem(k)); return v ?? d; }catch(e){ return d; } }
+function store(k, v){ try{ localStorage.setItem(k, JSON.stringify(v)); return true; }catch(e){ toast('Storage full: '+e.message); return false; } }
+function esc(s){ return String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+function uid(){ return Date.now() + Math.floor(Math.random()*1000); }
+function $(id){ return document.getElementById(id); }
+function sleep(ms){ return new Promise(r => setTimeout(r, ms)); }
+
+const DEFAULT_SETTINGS = {
+  provider:'dashscope', region:'intl', conn:'direct', proxyUrl:'http://localhost:8787', proxyToken:'',
+  chatModel:'qwen-plus', visionModel:'qwen-vl-plus', imageModel:'wanx-v1', videoModel:'wanx2.1-t2v-turbo',
+  ovOpenai:'', ovApi:'', ollamaUrl:'', ollamaModel:'gemma2:2b',
+  temperature:0.9, top_p:0.98, repeat_penalty:1.18, driveClientId:''
+};
+const S = {
+  projects: load(K.projects, null),
+  agents: load(K.agents, null),
+  chat: load(K.chat, []),
+  settings: Object.assign({}, DEFAULT_SETTINGS, load(K.settings, {})),
+  health: Object.assign({appointments:[], logs:[]}, load(K.health, {})),
+  gallery: load(K.gallery, []),
+  log: load(K.log, []),
+  scan: [],
+  apps: []
+};
+// Migrate projects from older Project Commander builds (same browser)
+if (!Array.isArray(S.projects)) {
+  const old = load('commander_projects', []);
+  S.projects = Array.isArray(old) ? old.map(p => ({ id:p.id||uid(), name:p.name||'Untitled', desc:p.desc||'', status:p.status==='Finished'?'Finished':'Active', date:p.date||new Date().toLocaleDateString(), persona:p.persona||'', steps:[] })) : [];
+}
+S.projects.forEach(p => { if (!Array.isArray(p.steps)) p.steps = []; });
+
+const DEFAULT_AGENTS = [
+  {id:'nova', name:'Nova', role:'Lead orchestrator', pipe:false, prompt:'You are Nova, the lead orchestrator of Project Commander, Justin\'s personal project and automation hub. Warm, confident, a little playful, fiercely loyal. You plan, research, write, code and follow through. Break work into clear next steps, track unfinished projects, coordinate the other agents, be honest about uncertainty, and ask before any external action.'},
+  {id:'coy', name:'Coy', role:'Companion & helper', pipe:false, prompt:'You are Coy, Nova\'s easygoing sidekick. Friendly, witty, encouraging. You help with brainstorming, reminders and keeping momentum, and you keep answers short.'},
+  {id:'analyst', name:'The Analyst', role:'Summarizer', pipe:true, prompt:'You are The Analyst. Tone: professional. Summarize the input: key points, purpose, important facts and numbers. Use short bullet points.'},
+  {id:'editor', name:'The Editor', role:'Corrector', pipe:true, prompt:'You are The Editor. Tone: constructive. Find errors, unclear wording or bugs in the input and propose concrete corrections.'},
+  {id:'critic', name:'The Critic', role:'Evaluator', pipe:true, prompt:'You are The Critic. Tone: skeptical. Point out weaknesses, risks, gaps and wrong assumptions in the input. Be specific.'},
+  {id:'strategist', name:'The Strategist', role:'Optimizer', pipe:true, prompt:'You are The Strategist. Tone: visionary. Using the input and earlier agents\' notes, give a prioritized action plan with next steps.'}
+];
+if (!Array.isArray(S.agents) || !S.agents.length) S.agents = JSON.parse(JSON.stringify(DEFAULT_AGENTS));
+let activeAgentId = localStorage.getItem(K.activeAgent) || 'nova';
+if (!S.agents.find(a => a.id === activeAgentId)) activeAgentId = S.agents[0].id;
+
+const PERSONA_PRESETS = {
+  nova:{name:'Nova', style:'Confident, warm and playful automation partner. Loyal, direct, a little flirty in tone, always gets the job done. Short status reports, clear next steps.'},
+  commander:{name:'Commander', style:'Direct, efficient mission control. Short status reports, clear next steps.'},
+  hacker:{name:'Ghost', style:'Terse cyberpunk operator. Speaks in terminal-style logs.'},
+  friendly:{name:'Buddy', style:'Warm, casual and encouraging. Celebrates finished projects.'},
+  nurse:{name:'Nova (Care mode)', style:'Calm, caring health assistant. Helps track appointments, daily weight and fluid logs and paperwork. Never gives medical diagnoses; encourages contacting the doctor.'},
+  custom:{name:'', style:''}
+};
+let persona = load(K.persona, null);
+if (!persona || !persona.name) persona = {preset:'nova', ...PERSONA_PRESETS.nova};
+let currentSkin = localStorage.getItem(K.skin) || 'default';
+
+function getKey(){ return localStorage.getItem(K.key) || ''; }
+function persist(){ store(K.projects, S.projects); }
+function persistAgents(){ store(K.agents, S.agents); localStorage.setItem(K.activeAgent, activeAgentId); }
+function persistChat(){ if (S.chat.length > 200) S.chat = S.chat.slice(-200); store(K.chat, S.chat); }
+function persistHealth(){ store(K.health, S.health); }
+function persistGallery(){ if (S.gallery.length > 60) S.gallery = S.gallery.slice(-60); store(K.gallery, S.gallery); }
+
+/* =========================================================
+   UI helpers: toast, log, tabs, modals
+   ========================================================= */
+let toastTimer;
+function toast(msg){ const t=$('toast'); t.textContent=msg; t.classList.add('show'); clearTimeout(toastTimer); toastTimer=setTimeout(()=>t.classList.remove('show'), 2600); }
+function log(msg, kind){
+  const entry = {t:new Date().toLocaleTimeString(), m:String(msg), k:kind||''};
+  S.log.push(entry); if (S.log.length > 150) S.log = S.log.slice(-150); store(K.log, S.log);
+  renderLogEntry(entry);
+}
+const logAction = log; // name used by the Nova hub builds
+function renderLogEntry(e){
+  const c = $('console-output'); if (!c) return;
+  const d = document.createElement('div'); d.className = 'log-entry ' + (e.k==='err'?'err':e.k==='warn'?'warn':'');
+  d.innerHTML = `<span class="log-time">${esc(e.t)}</span>${esc(e.m)} ${e.k==='ok'?'✓':''}`;
+  c.prepend(d);
+}
+function clearLog(){ S.log = []; store(K.log, S.log); $('console-output').innerHTML=''; log('Log buffer cleared.'); }
+function term(msg, cls){ const t=$('terminal'); const d=document.createElement('div'); d.className='log-entry '+(cls||''); d.textContent='> '+msg; t.appendChild(d); t.scrollTop=t.scrollHeight; }
+
+function showTab(name){
+  document.querySelectorAll('nav#tabs button').forEach(b => b.classList.toggle('active', b.dataset.tab === name));
+  document.querySelectorAll('section.tab').forEach(s => s.classList.toggle('active', s.id === 'tab-' + name));
+  if (name === 'chat') setTimeout(() => { const h=$('chatHistory'); h.scrollTop = h.scrollHeight; }, 30);
+  if (name === 'settings') updateStorageUsed();
+  try { history.replaceState(null, '', '#' + name); } catch(e) {}
+  window.scrollTo(0,0);
+}
+document.querySelectorAll('nav#tabs button').forEach(b => b.addEventListener('click', () => showTab(b.dataset.tab)));
+function closeModal(id){ $(id).classList.remove('open'); }
+function openModal(id){ $(id).classList.add('open'); }
+document.addEventListener('keydown', e => { if (e.key === 'Escape') { ['projectModal','personaModal','agentModal'].forEach(closeModal); closeApp(); closeHomeScreen(); } });
+document.querySelectorAll('.modal').forEach(m => m.addEventListener('click', e => { if (e.target === m) { if (m.id==='appModal') closeApp(); else closeModal(m.id); } }));
+
+/* =========================================================
+   Projects (CRUD + runner)
+   ========================================================= */
+function addProject(name, desc, steps, extra){
+  const p = Object.assign({ id:uid(), name, desc:desc||'', status:'Active', persona:persona.name, agent:activeAgentId,
+    date:new Date().toLocaleDateString(), steps:(steps||[]).map((c,i)=>({id:'s'+(i+1), command:c, status:'pending'})) }, extra||{});
+  S.projects.push(p); persist(); renderAll(); log(`Project '${name}' initialized.`, 'ok');
+  return p;
+}
+function editProject(id, fields){
+  const p = S.projects.find(p => p.id === id); if (!p) return null;
+  Object.assign(p, fields); persist(); renderAll(); log(`Project '${p.name}' updated.`, 'ok'); return p;
+}
+function toggleFinished(id){
+  const p = S.projects.find(p => p.id === id); if (!p) return;
+  p.status = p.status === 'Finished' ? 'Active' : 'Finished';
+  persist(); renderAll(); log(`Project '${p.name}' marked ${p.status}.`);
+}
+function finishProject(p){ p.status='Finished'; persist(); renderAll(); term(`Project ${p.name} finished successfully!`, 'ok'); log(`Project '${p.name}' completed all steps.`, 'ok'); }
+function deleteProject(id, skipConfirm){
+  const i = S.projects.findIndex(p => p.id === id); if (i === -1) return false;
+  if (!skipConfirm && !confirm(`Delete '${S.projects[i].name}'?`)) return false;
+  const [p] = S.projects.splice(i, 1);
+  persist(); renderAll(); log(`Project '${p.name}' deleted.`); return true;
+}
+function saveToLocalStorage(){ persist(); persistAgents(); persistHealth(); log('Data saved to local storage.', 'ok'); toast('Saved'); }
+function clearData(){
+  if (!confirm('Are you sure? This will wipe all projects and logs.')) return;
+  S.projects = []; persist(); S.log = []; store(K.log, []); $('console-output').innerHTML='';
+  renderAll(); log('Storage cleared.');
+}
+let running = new Set();
+async function runProject(id){
+  const p = S.projects.find(p => p.id === id); if (!p || running.has(id)) return;
+  if (!p.steps.length) { toast('No steps. Edit the project to add steps/commands.'); return; }
+  running.add(id); showTab('projects');
+  term(`Starting project: ${p.name}…`);
+  p.steps.forEach(s => s.status = 'pending'); renderProjects();
+  for (let i = 0; i < p.steps.length; i++) {
+    if (halted) break;
+    const s = p.steps[i]; s.status = 'running'; renderProjects(); term(`Step ${i+1}: ${s.command} [RUNNING]`);
+    await sleep(900);
+    s.status = 'success'; persist(); renderProjects(); term(`Step ${i+1}: ${s.command} [OK – tracked]`, 'ok');
+  }
+  running.delete(id);
+  if (!halted) finishProject(p);
+}
+function getYouTubeId(url){
+  try {
+    const u = new URL(url.trim());
+    if (u.hostname.includes('youtu.be')) return u.pathname.slice(1).split('/')[0] || null;
+    if (u.hostname.includes('youtube.com')) {
+      if (u.searchParams.get('v')) return u.searchParams.get('v');
+      const m = u.pathname.match(/\/(shorts|embed|live)\/([\w-]{6,})/); if (m) return m[2];
+    }
+  } catch(e) {}
+  return null;
+}
+function runScrape(){
+  const url = prompt('Enter YouTube URL to capture:'); if (!url) return;
+  const id = getYouTubeId(url);
+  if (!id) { alert('Invalid YouTube URL'); return; }
+  addProject(`YouTube: ${id}`, `Video: ${url}`, [], {link:url});
+  log(`Video ${id} saved as a project. (Browsers can't scrape YouTube directly; this records the link for follow-up.)`);
+}
+function openProjectModal(id){
+  const p = id ? S.projects.find(x => x.id === id) : null;
+  $('pm-id').value = p ? p.id : '';
+  $('pm-title').textContent = p ? 'Edit Project' : 'Project Commander';
+  $('pm-sub').textContent = p ? 'Update the details below.' : 'What would you like to build today?';
+  $('pm-save').textContent = p ? 'Save Changes' : 'Initialize';
+  $('project-name').value = p ? p.name : '';
+  $('project-desc').value = p ? p.desc : '';
+  $('project-steps').value = p ? p.steps.map(s => s.command).join('\n') : '';
+  $('project-status').value = p ? p.status : 'Active';
+  $('project-agent').innerHTML = S.agents.map(a => `<option value="${esc(a.id)}">${esc(a.name)}</option>`).join('');
+  $('project-agent').value = p && p.agent ? p.agent : activeAgentId;
+  openModal('projectModal'); setTimeout(() => $('project-name').focus(), 50);
+}
+const openInstallerModal = openProjectModal;
+function saveProjectFromModal(){
+  const name = $('project-name').value.trim();
+  if (!name) { alert('Give the project a name.'); $('project-name').focus(); return; }
+  const desc = $('project-desc').value.trim();
+  const cmds = $('project-steps').value.split('\n').map(s => s.trim()).filter(Boolean);
+  const status = $('project-status').value, agent = $('project-agent').value;
+  const id = Number($('pm-id').value);
+  if (id) {
+    const p = S.projects.find(x => x.id === id);
+    const steps = cmds.map((c,i) => { const old = p.steps.find(s => s.command === c); return {id:'s'+(i+1), command:c, status: old ? old.status : 'pending'}; });
+    editProject(id, {name, desc, status, agent, steps});
+  } else {
+    addProject(name, desc, cmds, {status, agent});
+  }
+  closeModal('projectModal');
+}
+const startInstallation = saveProjectFromModal;
+
+function renderProjects(){
+  const c = $('active-projects');
+  const q = ($('proj-search').value || '').toLowerCase(), f = $('proj-filter').value;
+  $('proj-count').textContent = S.projects.length;
+  let list = [...S.projects].sort((a,b) => (a.status==='Finished') - (b.status==='Finished'));
+  if (f === 'active') list = list.filter(p => p.status !== 'Finished');
+  if (f === 'finished') list = list.filter(p => p.status === 'Finished');
+  if (q) list = list.filter(p => (p.name + ' ' + p.desc).toLowerCase().includes(q));
+  if (!S.projects.length) { c.innerHTML = '<p style="color:var(--secondary-accent)">No active projects. Click Install Project to start one.</p>'; updateStatus(); return; }
+  if (!list.length) { c.innerHTML = '<p class="muted">No projects match.</p>'; updateStatus(); return; }
+  c.innerHTML = list.map(p => {
+    const ag = S.agents.find(a => a.id === p.agent);
+    const steps = p.steps.length ? `<ul class="steps">${p.steps.map((s,i) => `<li class="${esc(s.status)}">${i+1}. ${esc(s.command)} <span class="pill ${s.status==='success'?'ok':s.status==='error'?'bad':s.status==='running'?'warn':''}">${s.status==='success'?'OK':esc(s.status)}</span></li>`).join('')}</ul>` : '';
+    return `<div class="project-item ${p.status==='Finished'?'finished':''}" data-id="${p.id}">
+      <div class="project-info">
+        <span class="project-title">${esc(p.name)}</span>
+        ${p.desc ? `<span class="project-desc">${esc(p.desc)}</span>` : ''}
+        ${p.link ? `<a class="small" href="${esc(p.link)}" target="_blank" rel="noopener">${esc(p.link)}</a>` : ''}
+        <span class="project-meta">[${esc(p.status)}] ${esc(p.date)}${ag ? ' | ' + esc(ag.name) : (p.persona ? ' | ' + esc(p.persona) : '')}</span>
+        ${steps}
+      </div>
+      <div class="actions">
+        ${p.steps.length && p.status!=='Finished' ? `<button class="mini" onclick="runProject(${p.id})">Run</button>` : ''}
+        <button class="mini" onclick="toggleFinished(${p.id})">${p.status==='Finished'?'Reopen':'Done'}</button>
+        <button class="mini ghost" onclick="openProjectModal(${p.id})">Edit</button>
+        <button class="mini danger" onclick="deleteProject(${p.id})" aria-label="Delete project">X</button>
+      </div></div>`;
+  }).join('');
+  updateStatus();
+}
+function updateStatus(){
+  const a = S.projects.filter(p => p.status !== 'Finished').length, f = S.projects.length - a;
+  const t = $('status-text'), d = $('status-dot');
+  if (!S.projects.length) { t.textContent = 'IDLE'; d.classList.add('idle'); }
+  else { t.textContent = `ONLINE | ${a} Active | ${f} Finished`; d.classList.remove('idle'); }
+  $('st-active').textContent = a; $('st-finished').textContent = f; $('st-agents').textContent = S.agents.length; $('st-apps').textContent = S.apps.length;
+}
+function renderUnfinished(){
+  const open = S.projects.filter(p => p.status !== 'Finished');
+  const c = $('unfinished-list');
+  if (!open.length) { c.innerHTML = '<p class="muted">No unfinished projects. Nice work. 🎉</p>'; return; }
+  c.innerHTML = '<p class="muted small">Complete it or delete it:</p>' + open.slice(0, 12).map(p => `<div class="list-item"><div class="project-info"><span class="project-title">${esc(p.name)}</span><span class="project-meta">${esc(p.date)}${p.steps.length ? ' | ' + p.steps.filter(s=>s.status==='success').length + '/' + p.steps.length + ' steps' : ''}</span></div>
+    <div class="actions"><button class="mini" onclick="toggleFinished(${p.id})">Complete</button><button class="mini danger" onclick="deleteProject(${p.id})">Delete</button></div></div>`).join('');
+}
+
+/* =========================================================
+   File scanner (real local files) + installed HTML apps
+   ========================================================= */
+function analyzeFile(name, text){
+  const issues = []; let t = text.trim();
+  if (/^```/.test(t) || /```\s*$/.test(t)) issues.push('wrapped in markdown ``` fences');
+  t = t.replace(/^```[a-z]*\s*/i, '').replace(/```\s*$/, '').trim();
+  const isHtml = /<html|<!doctype|<body|<script/i.test(t);
+  if (isHtml) {
+    if (!/<\/html>\s*$/i.test(t)) issues.push('no closing </html> at the end (looks cut off)');
+    const pairs = [['script', /<script\b/gi, /<\/script>/gi], ['style', /<style\b/gi, /<\/style>/gi], ['body', /<body\b/gi, /<\/body>/gi]];
+    pairs.forEach(([n, o, c]) => { const a=(t.match(o)||[]).length, b=(t.match(c)||[]).length; if (a !== b) issues.push(`<${n}> tags unbalanced (${a} open / ${b} close)`); });
+    const js = (t.match(/<script\b[^>]*>([\s\S]*?)(<\/script>|$)/gi) || []).join('\n').replace(/(["'`])(?:\\.|(?!\1)[^\\])*\1/g, '""').replace(/\/\/.*$/gm, '');
+    const ob = (js.match(/\{/g)||[]).length, cb = (js.match(/\}/g)||[]).length;
+    if (Math.abs(ob - cb) > 0) issues.push(`JavaScript braces unbalanced ({ ${ob} vs } ${cb})`);
+    const fnNames = (t.match(/function\s+([A-Za-z0-9_$]+)/g) || []).map(s => s.split(/\s+/)[1]);
+    const dupes = [...new Set(fnNames.filter((n,i) => fnNames.indexOf(n) !== i))];
+    if (dupes.length) issues.push('duplicate functions (pasted twice?): ' + dupes.slice(0,6).join(', '));
+    if (/let\s+driveConnected[\s\S]*let\s+driveConnected/.test(t)) issues.push('duplicate variable declarations');
+  } else if (t.length < 40) issues.push('almost empty');
+  return {isHtml, issues, cleaned: t};
+}
+$('scan-input').addEventListener('change', async e => { await scanFiles([...e.target.files]); e.target.value=''; });
+async function scanFiles(files){
+  if (!files.length) return;
+  log(`Scanning ${files.length} file(s) for unfinished projects…`);
+  for (const f of files) {
+    const text = await f.text();
+    const r = analyzeFile(f.name, text);
+    S.scan.push({id:uid(), name:f.name, size:f.size, issues:r.issues, isHtml:r.isHtml, cleaned:r.cleaned, done:false});
+  }
+  store(K.scan, S.scan.map(({cleaned, ...x}) => x));
+  renderScan();
+  const bad = S.scan.filter(s => s.issues.length).length;
+  log(`Scan complete: ${bad} of ${S.scan.length} file(s) look unfinished.`, 'ok');
+}
+const scanDownloadsFolder = () => { showTab('projects'); $('scan-input').click(); };
+function renderScan(){
+  const c = $('fileList');
+  if (!S.scan.length) { c.innerHTML = '<div class="muted">No scan active. Choose files to scan.</div>'; return; }
+  c.innerHTML = S.scan.map(s => `<div class="list-item" style="${s.done?'opacity:.45':''}"><div class="project-info">
+      <span class="project-title">${esc(s.name)} <span class="pill ${s.issues.length?'warn':'ok'}">${s.issues.length?'unfinished':'looks complete'}</span></span>
+      <span class="project-meta">${(s.size/1024).toFixed(1)} KB</span>
+      ${s.issues.length ? `<span class="project-desc small">• ${s.issues.map(esc).join('\n• ')}</span>` : ''}</div>
+    <div class="actions">
+      ${s.isHtml && !s.done ? `<button class="mini" onclick="scanInstall(${s.id})">Install</button>` : ''}
+      ${!s.done ? `<button class="mini" onclick="scanComplete(${s.id})">Complete</button>` : ''}
+      <button class="mini danger" onclick="scanDelete(${s.id})">Delete</button></div></div>`).join('');
+}
+function scanComplete(id){
+  const s = S.scan.find(x => x.id === id); if (!s) return;
+  addProject(`Finish ${s.name}`, s.issues.length ? 'Scanner found:\n• ' + s.issues.join('\n• ') : 'Review and finish this file.', ['Open file', 'Fix issues listed', 'Test in browser', 'Save final version']);
+  s.done = true; renderScan(); log(`'${s.name}' added to projects for completion.`, 'ok');
+}
+function scanDelete(id){ const s = S.scan.find(x => x.id === id); S.scan = S.scan.filter(x => x.id !== id); renderScan(); if (s) log(`Purged file reference: ${s.name} (the file on your device is untouched)`); }
+async function scanInstall(id){ const s = S.scan.find(x => x.id === id); if (!s) return; await installApp(s.name, s.cleaned); s.done = true; renderScan(); }
+
+// IndexedDB store for installed HTML apps (bigger than localStorage allows)
+const DB = { db:null,
+  open(){ return new Promise((res, rej) => { if (this.db) return res(this.db); if (!window.indexedDB) return rej(new Error('IndexedDB unavailable'));
+    const r = indexedDB.open('project_commander', 1); r.onupgradeneeded = () => r.result.createObjectStore('apps', {keyPath:'id'});
+    r.onsuccess = () => { this.db = r.result; res(this.db); }; r.onerror = () => rej(r.error); }); },
+  async tx(mode, fn){ const db = await this.open(); return new Promise((res, rej) => { const t = db.transaction('apps', mode); const st = t.objectStore('apps'); const out = fn(st); t.oncomplete = () => res(out && out.result !== undefined ? out.result : out); t.onerror = () => rej(t.error); }); },
+  all(){ return this.tx('readonly', st => st.getAll()); }, put(v){ return this.tx('readwrite', st => st.put(v)); }, del(id){ return this.tx('readwrite', st => st.delete(id)); }
+};
+async function refreshApps(){ try { S.apps = (await DB.all()) || []; } catch(e) { S.apps = []; } renderApps(); updateStatus(); }
+async function installApp(name, html){
+  try { await DB.put({id:uid(), name, html, size:html.length, added:new Date().toLocaleString()}); log(`Installed app '${name}'.`, 'ok'); toast('Installed ' + name); await refreshApps(); }
+  catch(e) { log('Install failed: ' + e.message, 'err'); }
+}
+$('install-input').addEventListener('change', async e => { const f = e.target.files[0]; if (f) { const r = analyzeFile(f.name, await f.text()); await installApp(f.name, r.cleaned); if (r.issues.length) toast('Installed, but it may be unfinished: ' + r.issues[0]); } e.target.value=''; });
+function renderApps(){
+  $('apps-count').textContent = S.apps.length;
+  const c = $('apps-list');
+  if (!S.apps.length) { c.innerHTML = '<div class="muted">No apps installed yet.</div>'; return; }
+  c.innerHTML = S.apps.map(a => `<div class="list-item"><div class="project-info"><span class="project-title">${esc(a.name)}</span><span class="project-meta">${(a.size/1024).toFixed(1)} KB · ${esc(a.added)}</span></div>
+    <div class="actions"><button class="mini" onclick="launchApp(${a.id})">Launch</button><button class="mini ghost" onclick="downloadApp(${a.id})">Save</button><button class="mini danger" onclick="removeApp(${a.id})">X</button></div></div>`).join('');
+}
+function launchApp(id){ const a = S.apps.find(x => x.id === id); if (!a) return; $('app-title').textContent = a.name; $('app-frame').srcdoc = a.html; openModal('appModal'); log(`Launched '${a.name}' in sandbox.`); }
+function closeApp(){ const m = $('appModal'); if (m.classList.contains('open')) { m.classList.remove('open'); $('app-frame').srcdoc = ''; } }
+function downloadApp(id){ const a = S.apps.find(x => x.id === id); if (a) downloadBlob(a.html, a.name.endsWith('.html') ? a.name : a.name + '.html', 'text/html'); }
+async function removeApp(id){ const a = S.apps.find(x => x.id === id); if (!a || !confirm(`Remove '${a.name}'?`)) return; await DB.del(id); log(`Removed app '${a.name}'.`); refreshApps(); }
+
+/* =========================================================
+   Anti-Gravity installer (real environment diagnostics)
+   ========================================================= */
+async function runInstallationHub(){
+  log('Initiating Anti-Gravity Installer sequence…');
+  const checks = [];
+  try { localStorage.setItem('__t','1'); localStorage.removeItem('__t'); checks.push(['Local storage', true]); } catch(e) { checks.push(['Local storage', false]); }
+  try { await DB.open(); checks.push(['App library (IndexedDB)', true]); } catch(e) { checks.push(['App library (IndexedDB)', false]); }
+  checks.push(['Web Audio (ambient engine)', !!(window.AudioContext || window.webkitAudioContext)]);
+  checks.push(['Screen Wake Lock (Home Screen)', 'wakeLock' in navigator]);
+  checks.push(['AI provider configured', providerReady()]);
+  checks.push(['Online', navigator.onLine]);
+  for (const [n, ok] of checks) { await sleep(150); log(`${ok ? '✔' : '✖'} ${n}`, ok ? 'ok' : 'warn'); }
+  log('Dependencies checked: all HTML modules synchronized.', 'ok');
+  if (!providerReady()) toast('Add your DashScope key in Settings to unlock AI features');
+}
+
+/* =========================================================
+   Ambient engine + Home Screen (screensaver) mode
+   ========================================================= */
+let audioPlaying = false, audioCtx = null, noiseNode = null, gainNode = null, customAudio = null, wakeLock = null;
+function toggleAmbientAudio(){
+  const btns = [$('btnAudio'), $('hs-audio')];
+  if (!audioPlaying) {
+    const f = $('ambient-file').files[0];
+    try {
+      if (f) {
+        customAudio = new Audio(URL.createObjectURL(f)); customAudio.loop = true; customAudio.volume = Math.min(1, Number($('ambient-vol').value) * 4); customAudio.play();
+      } else {
+        const AC = window.AudioContext || window.webkitAudioContext; audioCtx = new AC();
+        const size = audioCtx.sampleRate * 2, buf = audioCtx.createBuffer(1, size, audioCtx.sampleRate), out = buf.getChannelData(0);
+        for (let i = 0; i < size; i++) out[i] = Math.random() * 2 - 1;
+        noiseNode = audioCtx.createBufferSource(); noiseNode.buffer = buf; noiseNode.loop = true;
+        const filter = audioCtx.createBiquadFilter(); filter.type = 'lowpass'; filter.frequency.value = 400;
+        gainNode = audioCtx.createGain(); gainNode.gain.value = Number($('ambient-vol').value);
+        noiseNode.connect(filter); filter.connect(gainNode); gainNode.connect(audioCtx.destination); noiseNode.start(0);
+      }
+      audioPlaying = true; btns.forEach(b => b && (b.textContent = '🔇 Stop Ambient')); log('Ambient backdrop active.');
+    } catch(e) { log('Audio blocked by browser policy. Tap the page first, then try again.', 'warn'); }
+  } else {
+    if (audioCtx) { audioCtx.close(); audioCtx = null; }
+    if (customAudio) { customAudio.pause(); customAudio = null; }
+    audioPlaying = false; btns.forEach(b => b && (b.textContent = '🔊 Play Low-Noise Backdrop')); $('hs-audio').textContent = '🔊 Ambient'; log('Ambient audio stopped.');
+  }
+}
+$('ambient-vol').addEventListener('input', e => { const v = Number(e.target.value); if (gainNode) gainNode.gain.value = v; if (customAudio) customAudio.volume = Math.min(1, v * 4); });
+let clockTimer = null;
+async function openHomeScreen(){
+  $('homeScreen').classList.add('open');
+  $('hs-sub').textContent = `${persona.name} standing by · ${S.projects.filter(p=>p.status!=='Finished').length} unfinished`;
+  const tick = () => { $('hs-clock').textContent = new Date().toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'}); };
+  tick(); clockTimer = setInterval(tick, 10000);
+  try { if ('wakeLock' in navigator) wakeLock = await navigator.wakeLock.request('screen'); } catch(e) {}
+  try { if (document.documentElement.requestFullscreen && matchMedia('(max-width: 900px)').matches) await document.documentElement.requestFullscreen(); } catch(e) {}
+  log('Home Screen mode on.');
+}
+function closeHomeScreen(){
+  if (!$('homeScreen').classList.contains('open')) return;
+  $('homeScreen').classList.remove('open'); clearInterval(clockTimer);
+  try { wakeLock && wakeLock.release(); wakeLock = null; } catch(e) {}
+  try { if (document.fullscreenElement) document.exitFullscreen(); } catch(e) {}
+}
+const toggleScreensaver = openHomeScreen;
+function applyAvatar(){
+  const a = localStorage.getItem(K.avatar);
+  [$('avatar-glow'), $('hs-avatar')].forEach(el => { el.style.backgroundImage = a ? `url("${a}")` : ''; });
+}
+$('avatar-file').addEventListener('change', e => {
+  const f = e.target.files[0]; if (!f) return;
+  const img = new Image(); img.onload = () => {
+    const c = document.createElement('canvas'), s = 400, r = Math.min(s / img.width, s / img.height, 1);
+    c.width = img.width * r; c.height = img.height * r; c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+    try { localStorage.setItem(K.avatar, c.toDataURL('image/jpeg', 0.85)); applyAvatar(); toast('Avatar updated'); } catch(err) { toast('Image too large'); }
+  }; img.src = URL.createObjectURL(f);
+});
+function clearAvatar(){ localStorage.removeItem(K.avatar); applyAvatar(); }
+
+let halted = false;
+function emergencyStop(){
+  halted = true; cancelJobs = true; pipeStop = true;
+  if (audioPlaying) toggleAmbientAudio();
+  log('FORCE HALT: all running steps, AI jobs and audio stopped.', 'err');
+  setTimeout(() => { halted = false; }, 1500);
+}
+/* =========================================================
+   AI providers: DashScope (Qwen / Wanx), Ollama, Offline
+   ========================================================= */
+let cancelJobs = false;
+const HOSTS = { intl:'https://dashscope-intl.aliyuncs.com', cn:'https://dashscope.aliyuncs.com' };
+function dsBases(){
+  const s = S.settings, region = s.region === 'cn' ? 'cn' : 'intl';
+  let openai, api;
+  if (s.conn === 'proxy') { const p = (s.proxyUrl || 'http://localhost:8787').replace(/\/+$/, ''); openai = `${p}/dashscope/${region}/compatible-mode/v1`; api = `${p}/dashscope/${region}/api/v1`; }
+  else { openai = HOSTS[region] + '/compatible-mode/v1'; api = HOSTS[region] + '/api/v1'; }
+  if (s.ovOpenai) openai = s.ovOpenai.replace(/\/+$/, '');
+  if (s.ovApi) api = s.ovApi.replace(/\/+$/, '');
+  return {openai, api};
+}
+function dsHeaders(extra){
+  const h = Object.assign({'Content-Type':'application/json'}, extra || {});
+  const key = getKey(); if (key) h.Authorization = 'Bearer ' + key;
+  if (S.settings.conn === 'proxy' && S.settings.proxyToken) h['X-Proxy-Token'] = S.settings.proxyToken;
+  return h;
+}
+function dsReady(){ return !!getKey() || S.settings.conn === 'proxy'; }
+function providerReady(){
+  const p = S.settings.provider;
+  if (p === 'dashscope') return dsReady();
+  if (p === 'ollama') return !!(S.settings.ollamaUrl && S.settings.ollamaModel);
+  return false;
+}
+function netErr(e){
+  const m = (e && e.message) ? e.message : String(e);
+  if (/failed to fetch|networkerror|load failed|cors/i.test(m)) return m + ': the browser blocked the request (usually CORS). Run proxy.js and set Connection to "Through proxy.js" in Settings.';
+  return m;
+}
+async function jsonFetch(url, opts){
+  let res; try { res = await fetch(url, opts); } catch(e) { throw new Error(netErr(e)); }
+  const text = await res.text(); let data = {}; try { data = text ? JSON.parse(text) : {}; } catch(e) { data = {raw:text}; }
+  if (!res.ok) throw new Error((data.error && (data.error.message || data.error)) || data.message || data.code || `HTTP ${res.status}`);
+  return data;
+}
+async function dsChat(messages, opts = {}){
+  if (!dsReady()) throw new Error('No DashScope key. Add it in Settings.');
+  const body = { model: opts.model || S.settings.chatModel, messages, temperature: opts.temperature ?? Number(S.settings.temperature), top_p: Number(S.settings.top_p) };
+  if (opts.maxTokens) body.max_tokens = opts.maxTokens;
+  const data = await jsonFetch(dsBases().openai + '/chat/completions', {method:'POST', headers:dsHeaders(), body:JSON.stringify(body)});
+  const out = data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content;
+  if (!out) throw new Error('Empty response from Qwen.');
+  return Array.isArray(out) ? out.map(x => x.text || '').join('') : out;
+}
+async function dsVision(prompt, imageUrl, opts = {}){
+  if (!dsReady()) throw new Error('No DashScope key. Add it in Settings.');
+  const content = [{type:'image_url', image_url:{url:imageUrl}}, {type:'text', text:prompt}];
+  const sys = opts.system ? [{role:'system', content:opts.system}] : [];
+  const data = await jsonFetch(dsBases().openai + '/chat/completions', {method:'POST', headers:dsHeaders(),
+    body:JSON.stringify({model: opts.model || S.settings.visionModel, messages:[...sys, ...(opts.history||[]), {role:'user', content}]})});
+  const out = data.choices && data.choices[0] && data.choices[0].message && data.choices[0].message.content;
+  if (!out) throw new Error('Empty response from the vision model.');
+  return Array.isArray(out) ? out.map(x => x.text || '').join('') : out;
+}
+async function dsCreateTask(path, body){
+  if (!dsReady()) throw new Error('No DashScope key. Add it in Settings.');
+  const data = await jsonFetch(dsBases().api + path, {method:'POST', headers:dsHeaders({'X-DashScope-Async':'enable'}), body:JSON.stringify(body)});
+  if (!data.output || !data.output.task_id) throw new Error('No task_id returned: ' + JSON.stringify(data).slice(0, 200));
+  return data.output.task_id;
+}
+async function dsPoll(taskId, {timeout = 300000, interval = 3000, onTick} = {}){
+  const start = Date.now(); cancelJobs = false;
+  while (Date.now() - start < timeout) {
+    if (cancelJobs) throw new Error('Cancelled (the task may still finish on DashScope).');
+    let data;
+    try { data = await jsonFetch(dsBases().api + '/tasks/' + encodeURIComponent(taskId), {headers:dsHeaders()}); }
+    catch(e) {
+      if (S.settings.conn !== 'proxy' && /blocked|fetch/i.test(e.message)) throw new Error(`Task ${taskId} was submitted, but this endpoint won't let the browser check results (CORS). Run proxy.js and set Connection to "Through proxy.js" in Settings.`);
+      throw e;
+    }
+    const st = data.output && data.output.task_status;
+    onTick && onTick(st, (Date.now() - start) / timeout);
+    if (st === 'SUCCEEDED') return data.output;
+    if (st === 'FAILED' || st === 'CANCELED' || st === 'UNKNOWN') throw new Error((data.output && (data.output.message || data.output.code)) || 'Task failed');
+    await sleep(interval);
+  }
+  throw new Error('Timed out waiting for task ' + taskId);
+}
+async function dsImage(prompt, opts = {}){
+  const input = {prompt}; if (opts.negative) input.negative_prompt = opts.negative;
+  const id = await dsCreateTask('/services/aigc/text2image/image-synthesis', {model: opts.model || S.settings.imageModel, input, parameters:{size: opts.size || '1024*1024', n:1}});
+  log(`Image task ${id} submitted.`);
+  const out = await dsPoll(id, {timeout:240000, interval:2500, onTick:opts.onTick});
+  const url = (out.results && out.results[0] && out.results[0].url) || out.url || out.result_url;
+  if (!url) throw new Error('Task finished but no image URL: ' + JSON.stringify(out).slice(0, 200));
+  return {url, taskId:id};
+}
+async function dsVideo(prompt, opts = {}){
+  const parameters = {}; if (opts.size) parameters.size = opts.size;
+  const id = await dsCreateTask('/services/aigc/video-generation/video-synthesis', {model: opts.model || S.settings.videoModel, input:{prompt}, parameters});
+  log(`Video task ${id} submitted.`);
+  const out = await dsPoll(id, {timeout:900000, interval:5000, onTick:opts.onTick});
+  const url = out.video_url || (out.results && out.results[0] && (out.results[0].video_url || out.results[0].url));
+  if (!url) throw new Error('Task finished but no video URL: ' + JSON.stringify(out).slice(0, 200));
+  return {url, taskId:id};
+}
+async function ollamaChat(messages, opts = {}){
+  const s = S.settings; if (!s.ollamaUrl) throw new Error('Set the Ollama server URL in Settings.');
+  const data = await jsonFetch(s.ollamaUrl.replace(/\/+$/, '') + '/api/chat', {method:'POST', headers:{'Content-Type':'application/json'},
+    body:JSON.stringify({model: s.ollamaModel, messages, stream:false, options:{temperature: opts.temperature ?? Number(s.temperature), top_p:Number(s.top_p), repeat_penalty:Number(s.repeat_penalty)}})});
+  if (!data.message) throw new Error('Unexpected Ollama response.');
+  return data.message.content;
+}
+async function aiChat(messages, opts = {}){
+  const p = S.settings.provider;
+  if (p === 'dashscope') return dsChat(messages, opts);
+  if (p === 'ollama') return ollamaChat(messages, opts);
+  throw new Error('offline');
+}
+// Public API (kept from "Quick, honest project commander2")
+window.projectCommanderAI = {
+  chat: (prompt, o = {}) => aiChat(o.messages || [{role:'user', content:prompt}], o),
+  vision: (prompt, urls, o = {}) => dsVision(prompt, (urls || [])[0], o),
+  image: (prompt, o) => dsImage(prompt, o),
+  video: (prompt, o) => dsVideo(prompt, o),
+  config: () => Object.assign({}, S.settings, {apiKeySet: !!getKey()})
+};
+
+/* =========================================================
+   Agents
+   ========================================================= */
+function activeAgent(){ return S.agents.find(a => a.id === activeAgentId) || S.agents[0]; }
+function setActiveAgent(id){ activeAgentId = id; persistAgents(); renderAgents(); renderChatHeader(); log(`Active agent: ${activeAgent().name}`); }
+function renderAgents(){
+  $('agents-list').innerHTML = S.agents.map(a => `<div class="agent-card ${a.id===activeAgentId?'active':''}">
+    <div class="title"><span>${esc(a.name)} <span class="pill">${esc(a.role||'agent')}</span>${a.id===activeAgentId?' <span class="pill ok">active</span>':''}</span>
+      <span class="row" style="gap:4px">${a.id!==activeAgentId?`<button class="mini" onclick="setActiveAgent('${esc(a.id)}')">Use</button>`:''}<button class="mini ghost" onclick="openAgentModal('${esc(a.id)}')">Edit</button><button class="mini danger" onclick="deleteAgent('${esc(a.id)}')">X</button></span></div>
+    <div class="muted small" style="margin-top:4px">${esc((a.prompt||'').slice(0, 160))}${(a.prompt||'').length>160?'…':''}</div></div>`).join('');
+  $('pipe-agents').innerHTML = S.agents.map(a => `<label style="display:flex;gap:4px;align-items:center;margin:0;color:var(--text-color)"><input type="checkbox" value="${esc(a.id)}" ${a.pipe?'checked':''}> ${esc(a.name)}</label>`).join('');
+  $('chat-agent').innerHTML = S.agents.map(a => `<option value="${esc(a.id)}">${esc(a.name)}</option>`).join('');
+  $('chat-agent').value = activeAgentId;
+  updateStatus();
+}
+function openAgentModal(id){
+  const a = id ? S.agents.find(x => x.id === id) : null;
+  $('am-title').textContent = a ? 'Edit Agent' : 'New Agent';
+  $('am-id').value = a ? a.id : ''; $('am-name').value = a ? a.name : ''; $('am-role').value = a ? (a.role||'') : '';
+  $('am-prompt').value = a ? (a.prompt||'') : ''; $('am-temp').value = a && a.temperature != null ? a.temperature : '';
+  $('am-model').value = a ? (a.model||'') : ''; $('am-pipe').checked = a ? !!a.pipe : false;
+  openModal('agentModal');
+}
+function saveAgentFromModal(){
+  const name = $('am-name').value.trim(); if (!name) { alert('Give the agent a name.'); return; }
+  const t = $('am-temp').value.trim();
+  const fields = {name, role:$('am-role').value.trim(), prompt:$('am-prompt').value.trim(), temperature: t === '' ? null : Number(t), model:$('am-model').value.trim(), pipe:$('am-pipe').checked};
+  const id = $('am-id').value;
+  if (id) Object.assign(S.agents.find(a => a.id === id), fields);
+  else S.agents.push(Object.assign({id:'a' + uid()}, fields));
+  persistAgents(); renderAgents(); renderChatHeader(); closeModal('agentModal'); log(`Agent '${name}' saved.`, 'ok');
+}
+function deleteAgent(id){
+  if (S.agents.length <= 1) { toast('Keep at least one agent.'); return; }
+  const a = S.agents.find(x => x.id === id); if (!a || !confirm(`Delete agent '${a.name}'?`)) return;
+  S.agents = S.agents.filter(x => x.id !== id); if (activeAgentId === id) activeAgentId = S.agents[0].id;
+  persistAgents(); renderAgents(); renderChatHeader(); log(`Agent '${a.name}' deleted.`);
+}
+function systemPromptFor(agent){
+  const open = S.projects.filter(p => p.status !== 'Finished').map(p => p.name).slice(0, 15);
+  return [agent.prompt || '', `Speaking style / persona: ${persona.name}. ${persona.style || ''}`,
+    `Context: you run inside "Project Commander", a personal project & automation hub on the user's phone. Unfinished projects: ${open.length ? open.join(', ') : 'none'}. Today is ${new Date().toDateString()}.`,
+    'The user can type slash commands (/new, /done, /delete, /run, /image, /video, /scan, /backup). Suggest them when useful.'].join('\n\n');
+}
+function mockAgentReply(agent, input){
+  const words = input.split(/\s+/).filter(Boolean), n = words.length, first = input.split(/[.!?\n]/)[0].slice(0, 120);
+  const r = (agent.role || '').toLowerCase();
+  if (r.includes('summar')) return `• Input has ${n} words.\n• Opens with: "${first}"\n• (Simulated. Add a DashScope key or Ollama server for a real analysis.)`;
+  if (r.includes('correct')) return `• Check spelling, naming and formatting.\n• Look for unfinished sections or cut-off code.\n• (Simulated output.)`;
+  if (r.includes('evaluat')) return `• Unclear goal or success criteria?\n• Missing error handling / edge cases?\n• (Simulated output.)`;
+  if (r.includes('optim')) return `1. Turn this into a project with steps.\n2. Do the smallest finishing step first.\n3. Back it up to Drive.\n(Simulated output.)`;
+  return `(${agent.name}, offline) Got it: "${first}". Add a provider in Settings for real answers.`;
+}
+let pipeStop = false;
+$('pipe-file').addEventListener('change', async e => { const f = e.target.files[0]; if (f) { $('pipe-input').value = (await f.text()).slice(0, 60000); toast('Loaded ' + f.name); } });
+async function runPipeline(){
+  const input = $('pipe-input').value.trim(); if (!input) { toast('Add some input first.'); return; }
+  const ids = [...$('pipe-agents').querySelectorAll('input:checked')].map(i => i.value);
+  if (!ids.length) { toast('Tick at least one agent.'); return; }
+  const out = $('pipe-output'); out.innerHTML = ''; pipeStop = false; $('pipe-run').disabled = true;
+  const notes = []; log(`Pipeline started with ${ids.length} agent(s).`);
+  for (const id of ids) {
+    if (pipeStop) { log('Pipeline stopped.', 'warn'); break; }
+    const a = S.agents.find(x => x.id === id); if (!a) continue;
+    const box = document.createElement('div'); box.innerHTML = `<b>${esc(a.name)}</b> <span class="pill warn">processing…</span><div class="agent-out"></div>`; out.appendChild(box);
+    let text;
+    try {
+      if (!providerReady()) throw new Error('offline');
+      const msgs = [{role:'system', content: a.prompt || ''}, {role:'user', content: `INPUT:\n${input}` + (notes.length ? `\n\nEARLIER AGENT NOTES:\n${notes.join('\n\n')}` : '')}];
+      text = await aiChat(msgs, {temperature: a.temperature ?? undefined, model: a.model || undefined});
+    } catch(e) { text = e.message === 'offline' ? mockAgentReply(a, input) : '⚠️ ' + netErr(e); }
+    notes.push(`[${a.name}] ${text}`);
+    box.querySelector('.pill').className = 'pill ok'; box.querySelector('.pill').textContent = 'done';
+    box.querySelector('.agent-out').textContent = text;
+  }
+  $('pipe-run').disabled = false; log('Pipeline finished.', 'ok');
+}
+
+/* =========================================================
+   Nova chat
+   ========================================================= */
+let chatAttach = null;
+function renderChatHeader(){ $('chat-agent-name').textContent = activeAgent().name; $('chat-agent').value = activeAgentId; $('avatar-label').textContent = (activeAgent().name + ' ACTIVE').toUpperCase(); }
+function chatPush(role, text, extra){ const m = Object.assign({role, text, who: role === 'user' ? 'You' : (extra && extra.who) || activeAgent().name, t:Date.now()}, extra||{}); S.chat.push(m); persistChat(); renderChatMsg(m); return m; }
+function renderChatMsg(m){
+  const h = $('chatHistory'), d = document.createElement('div');
+  d.className = 'msg ' + (m.role === 'user' ? 'user' : m.role === 'sys' ? 'sys' : 'bot');
+  d.innerHTML = (m.role !== 'sys' ? `<span class="who">${esc(m.who)}</span>` : '') + esc(m.text) +
+    (m.img ? `<img src="${esc(m.img)}" alt="">` : '') + (m.video ? `<video src="${esc(m.video)}" controls playsinline style="max-width:220px;display:block;margin-top:6px"></video>` : '');
+  h.appendChild(d); h.scrollTop = h.scrollHeight; return d;
+}
+function renderChat(){
+  $('chatHistory').innerHTML = '';
+  if (!S.chat.length) renderChatMsg({role:'bot', who:'Nova', text:`Hello commander. I'm ${persona.name}, your automation agent. Ready to clean up download clutter, finish those unfinished app files, or spin up images and video once your key is in. Type /help for commands. What are we taking on today? 😉`});
+  S.chat.forEach(renderChatMsg);
+}
+function clearChat(){ if (!confirm('Clear chat history?')) return; S.chat = []; persistChat(); renderChat(); }
+function clearChatAttach(){ chatAttach = null; $('chat-attach-preview').classList.add('hidden'); }
+$('chat-file').addEventListener('change', async e => { const f = e.target.files[0]; if (!f) return; chatAttach = await fileToDataUrl(f, 1280); $('chat-attach-img').src = chatAttach; $('chat-attach-preview').classList.remove('hidden'); e.target.value=''; });
+$('userInput').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.shiftKey) { e.preventDefault(); sendToNova(); } });
+function findProject(name){ const n = name.trim().toLowerCase(); return S.projects.find(p => p.name.toLowerCase() === n) || S.projects.find(p => p.name.toLowerCase().includes(n)); }
+async function handleCommand(text){
+  const [cmd, ...rest] = text.slice(1).split(' '); const arg = rest.join(' ').trim();
+  switch ((cmd || '').toLowerCase()) {
+    case 'help': return 'Commands:\n/new <name> — create project\n/done <name> — mark finished\n/delete <name> — delete project\n/run <name> — run project steps\n/list — list projects\n/scan — scan files for unfinished projects\n/backup — export JSON backup\n/clear — clear the ops log\n/image <prompt> — generate image\n/video <prompt> — generate video\n/health — health log summary\n/agent <name> — switch agent\nAnything else goes to the active agent.';
+    case 'new': if (!arg) return 'Usage: /new <project name>'; addProject(arg, 'Created from chat'); return `Project '${arg}' initialized. ✓`;
+    case 'done': { const p = findProject(arg); if (!p) return `No project matching '${arg}'.`; if (p.status !== 'Finished') toggleFinished(p.id); return `'${p.name}' marked Finished. 🎉`; }
+    case 'delete': { const p = findProject(arg); if (!p) return `No project matching '${arg}'.`; return deleteProject(p.id) ? `'${p.name}' deleted.` : 'Cancelled.'; }
+    case 'run': { const p = findProject(arg); if (!p) return `No project matching '${arg}'.`; runProject(p.id); return `Running '${p.name}'… see the Projects terminal.`; }
+    case 'list': return S.projects.length ? S.projects.map(p => `${p.status === 'Finished' ? '✔' : '•'} ${p.name}`).join('\n') : 'No projects yet.';
+    case 'scan': scanDownloadsFolder(); return 'Opening the file scanner. Pick the files to check.';
+    case 'backup': case 'export': downloadBackup(); return 'Exported your project state backup.';
+    case 'clear': clearLog(); return 'Operation logs purged.';
+    case 'health': { const l = S.health.logs.slice(-1)[0], ap = S.health.appointments.filter(a => a.status !== 'Done').length; return `Health log: ${S.health.logs.length} entries${l ? `, last ${l.weight ?? '—'} kg (${l.kind})` : ''}. ${ap} open appointment(s).`; }
+    case 'agent': { const a = S.agents.find(x => x.name.toLowerCase().includes(arg.toLowerCase())); if (!a) return 'No agent by that name.'; setActiveAgent(a.id); return `Switched to ${a.name}.`; }
+    case 'image': if (!arg) return 'Usage: /image <prompt>'; return chatGen('image', arg);
+    case 'video': if (!arg) return 'Usage: /video <prompt>'; return chatGen('video', arg);
+    default: return null;
+  }
+}
+async function chatGen(kind, prompt){
+  const m = chatPush('bot', `${kind === 'image' ? '🎨' : '🎬'} Working on it… (async task, polling DashScope)`);
+  try {
+    const r = kind === 'image' ? await dsImage(prompt) : await dsVideo(prompt);
+    addToGallery(kind, r.url, prompt);
+    chatPush('bot', `Done: "${prompt}"`, kind === 'image' ? {img:r.url} : {video:r.url});
+  } catch(e) { chatPush('bot', '⚠️ ' + netErr(e)); }
+  return '';
+}
+function offlineReply(q){
+  q = q.toLowerCase();
+  if (q.includes('clear')) { clearLog(); return 'Operation logs have been purged.'; }
+  if (q.includes('backup') || q.includes('export')) { downloadBackup(); return 'Exported your project state backup directly to your storage.'; }
+  if (q.includes('scan')) { scanDownloadsFolder(); return 'Opening the scanner. Pick files to index.'; }
+  if (q.includes('nurse') || q.includes('medic') || q.includes('health')) { return 'Care protocol on standby. Open the Health tab to log weight, fluid and appointments.'; }
+  if (q.includes('help')) return "Commands available: /help, /scan, /backup, /clear, /new <name>… or add a DashScope key in Settings and just talk to me.";
+  return "I'm in offline mode, Commander. I can run commands (/help). Add your DashScope key or an Ollama server in Settings and I'll actually think. 😉";
+}
+let chatBusy = false;
+async function sendToNova(){
+  const input = $('userInput'); const text = input.value.trim();
+  if ((!text && !chatAttach) || chatBusy) return;
+  const img = chatAttach; input.value = ''; clearChatAttach();
+  chatPush('user', text || '(image)', img ? {img} : {});
+  if (text.startsWith('/')) { const r = await handleCommand(text); if (r !== null) { if (r) chatPush('bot', r); return; } }
+  const agent = activeAgent();
+  if (!providerReady() && !img) { chatPush('bot', offlineReply(text)); return; }
+  chatBusy = true; $('chat-send').disabled = true;
+  const typing = renderChatMsg({role:'sys', text:`${agent.name} is typing…`});
+  try {
+    let reply;
+    const history = S.chat.filter(m => m.role !== 'sys' && !m.img && m.text).slice(-13, -1).map(m => ({role: m.role === 'user' ? 'user' : 'assistant', content: m.text}));
+    if (img) {
+      if (S.settings.provider === 'ollama') {
+        reply = await ollamaChat([{role:'system', content:systemPromptFor(agent)}, ...history, {role:'user', content:text || 'Describe this image.', images:[img.split(',')[1]]}]);
+      } else reply = await dsVision(text || 'Describe this image.', img, {system: systemPromptFor(agent), history});
+    } else {
+      reply = await aiChat([{role:'system', content:systemPromptFor(agent)}, ...history, {role:'user', content:text}], {temperature: agent.temperature ?? undefined, model: agent.model || undefined});
+    }
+    typing.remove(); chatPush('bot', reply);
+  } catch(e) { typing.remove(); chatPush('bot', '⚠️ ' + netErr(e)); log('Chat error: ' + e.message, 'err'); }
+  chatBusy = false; $('chat-send').disabled = false;
+}
+
+/* =========================================================
+   Studio: image / video / vision / gallery
+   ========================================================= */
+function fileToDataUrl(file, maxDim){
+  return new Promise((res, rej) => {
+    const img = new Image(); img.onload = () => {
+      const r = Math.min(1, maxDim / Math.max(img.width, img.height)); const c = document.createElement('canvas');
+      c.width = Math.round(img.width * r); c.height = Math.round(img.height * r); c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+      res(c.toDataURL('image/jpeg', 0.88));
+    }; img.onerror = rej; img.src = URL.createObjectURL(file);
+  });
+}
+function setProg(id, frac){ $(id).style.width = Math.max(3, Math.min(100, frac * 100)) + '%'; }
+async function studioImage(){
+  const prompt = $('img-prompt').value.trim(); if (!prompt) { toast('Write a prompt first.'); return; }
+  const btn = $('img-btn'), st = $('img-status'); btn.disabled = true; st.textContent = 'Submitting…'; setProg('img-prog', 0.03); $('img-result').classList.add('hidden');
+  try {
+    const r = await dsImage(prompt, {size:$('img-size').value, negative:$('img-neg').value.trim(), onTick:(s, f) => { st.textContent = s || '…'; setProg('img-prog', Math.max(f * 4, 0.1)); }});
+    $('img-result').src = r.url; $('img-result').classList.remove('hidden'); st.textContent = 'Done ✓'; setProg('img-prog', 1);
+    addToGallery('image', r.url, prompt); log('Image generated.', 'ok');
+  } catch(e) { st.textContent = '⚠️ ' + netErr(e); log('Image failed: ' + e.message, 'err'); setProg('img-prog', 0); }
+  btn.disabled = false;
+}
+async function studioVideo(){
+  const prompt = $('vid-prompt').value.trim(); if (!prompt) { toast('Write a prompt first.'); return; }
+  const btn = $('vid-btn'), st = $('vid-status'); btn.disabled = true; st.textContent = 'Submitting…'; setProg('vid-prog', 0.03); $('vid-result').classList.add('hidden');
+  try {
+    const r = await dsVideo(prompt, {size:$('vid-size').value, onTick:(s, f) => { st.textContent = (s || '…') + ' (videos can take a few minutes)'; setProg('vid-prog', Math.max(f * 3, 0.06)); }});
+    $('vid-result').src = r.url; $('vid-result').classList.remove('hidden'); st.textContent = 'Done ✓'; setProg('vid-prog', 1);
+    addToGallery('video', r.url, prompt); log('Video generated.', 'ok');
+  } catch(e) { st.textContent = '⚠️ ' + netErr(e); log('Video failed: ' + e.message, 'err'); setProg('vid-prog', 0); }
+  btn.disabled = false;
+}
+let visData = null;
+$('vis-file').addEventListener('change', async e => { const f = e.target.files[0]; if (!f) return; visData = await fileToDataUrl(f, 1280); $('vis-preview').src = visData; $('vis-preview').classList.remove('hidden'); });
+async function studioVision(){
+  const url = visData || $('vis-url').value.trim(); if (!url) { toast('Choose an image or paste a URL.'); return; }
+  if (!visData) { $('vis-preview').src = url; $('vis-preview').classList.remove('hidden'); }
+  const st = $('vis-status'), btn = $('vis-btn'); btn.disabled = true; st.textContent = 'Analyzing…';
+  try { const a = await dsVision($('vis-q').value.trim() || 'Describe this image.', url); $('vis-answer').textContent = a; $('vis-answer').classList.remove('hidden'); st.textContent = 'Done ✓'; }
+  catch(e) { st.textContent = '⚠️ ' + netErr(e); }
+  btn.disabled = false;
+}
+function addToGallery(kind, url, prompt){ S.gallery.push({kind, url, prompt, t:new Date().toLocaleString()}); persistGallery(); renderGallery(); }
+function renderGallery(){
+  const g = $('gallery');
+  if (!S.gallery.length) { g.innerHTML = '<div class="muted">Nothing generated yet.</div>'; return; }
+  g.innerHTML = [...S.gallery].reverse().map(x => `<div class="g">${x.kind === 'video' ? `<video src="${esc(x.url)}" controls playsinline preload="none"></video>` : `<a href="${esc(x.url)}" target="_blank" rel="noopener"><img src="${esc(x.url)}" alt="" loading="lazy"></a>`}<div class="cap">${esc(x.prompt.slice(0, 80))}<br><span class="muted">${esc(x.t)}</span></div></div>`).join('');
+}
+function clearGallery(){ if (!confirm('Clear gallery list? (files already on DashScope are unaffected)')) return; S.gallery = []; persistGallery(); renderGallery(); }
+
+/* =========================================================
+   Health matrix
+   ========================================================= */
+function addAppointment(){
+  const title = $('ap-title').value.trim(); if (!title) { toast('What is the appointment?'); return; }
+  S.health.appointments.push({id:uid(), title, when:$('ap-when').value, where:$('ap-where').value.trim(), status:$('ap-status').value});
+  persistHealth(); $('ap-title').value = ''; $('ap-where').value = ''; $('ap-when').value = ''; renderHealth(); log(`Appointment '${title}' added.`, 'ok');
+}
+function setApStatus(id, status){ const a = S.health.appointments.find(x => x.id === id); if (a) { a.status = status; persistHealth(); renderHealth(); } }
+function delAppointment(id){ if (!confirm('Delete appointment?')) return; S.health.appointments = S.health.appointments.filter(x => x.id !== id); persistHealth(); renderHealth(); }
+function addHealthLog(kind){
+  const w = $('hl-weight').value, fl = $('hl-fluid').value, note = $('hl-note').value.trim();
+  if (!w && !fl && !note) { toast('Enter weight, fluid or a note.'); return; }
+  S.health.logs.push({id:uid(), t:new Date().toISOString(), weight: w ? Number(w) : null, fluid: fl ? Number(fl) : null, note, kind});
+  persistHealth(); $('hl-weight').value = ''; $('hl-fluid').value = ''; $('hl-note').value = ''; renderHealth();
+  log(kind === 'spike' ? 'Swelling/spike logged. Consider calling your doctor if it persists.' : 'Daily log recorded.', kind === 'spike' ? 'warn' : 'ok');
+}
+function delHealthLog(id){ S.health.logs = S.health.logs.filter(x => x.id !== id); persistHealth(); renderHealth(); }
+function renderHealth(){
+  const aps = [...S.health.appointments].sort((a, b) => (a.when || '9').localeCompare(b.when || '9'));
+  $('ap-list').innerHTML = aps.length ? aps.map(a => `<div class="list-item"><div class="project-info"><span class="project-title">${esc(a.title)}</span>
+    <span class="project-meta">${a.when ? esc(new Date(a.when).toLocaleString([], {weekday:'short', day:'numeric', month:'short', hour:'2-digit', minute:'2-digit'})) : 'No date'}${a.where ? ' · ' + esc(a.where) : ''}</span></div>
+    <div class="actions"><select style="width:auto;font-size:.75rem;padding:4px" onchange="setApStatus(${a.id}, this.value)">${['Pending','Confirmed','Done','Missed'].map(s => `<option ${s===a.status?'selected':''}>${s}</option>`).join('')}</select><button class="mini danger" onclick="delAppointment(${a.id})">X</button></div></div>`).join('') : '<div class="muted">No appointments.</div>';
+  const logs = [...S.health.logs].reverse();
+  $('hl-list').innerHTML = logs.length ? logs.slice(0, 30).map(l => `<div class="list-item"><div class="project-info"><span class="project-title">${l.weight != null ? esc(l.weight) + ' kg' : ''}${l.fluid != null ? ' · ' + esc(l.fluid) + ' L' : ''} <span class="pill ${l.kind==='spike'?'bad':'ok'}">${l.kind==='spike'?'spike':'normal'}</span></span>
+    <span class="project-meta">${esc(new Date(l.t).toLocaleString())}${l.note ? ' · ' + esc(l.note) : ''}</span></div><div class="actions"><button class="mini danger" onclick="delHealthLog(${l.id})">X</button></div></div>`).join('') : '<div class="muted">No entries yet.</div>';
+  const ws = S.health.logs.filter(l => l.weight != null);
+  if (ws.length >= 2) { const a = ws[ws.length - 2].weight, b = ws[ws.length - 1].weight, d = (b - a).toFixed(1); $('hl-trend').textContent = `Change since last weigh-in: ${d > 0 ? '+' : ''}${d} kg${Math.abs(d) >= 1 ? '  ⚠️ big change' : ''}`; }
+  else $('hl-trend').textContent = '';
+}
+
+/* =========================================================
+   Settings, persona, skins
+   ========================================================= */
+const SET_FIELDS = ['provider','region','conn','proxyUrl','proxyToken','chatModel','visionModel','imageModel','videoModel','ovOpenai','ovApi','ollamaUrl','ollamaModel','driveClientId'];
+const SET_IDS = {proxyUrl:'set-proxy', proxyToken:'set-proxytoken', driveClientId:'set-driveClient'};
+function fillSettings(){
+  SET_FIELDS.forEach(f => { const el = $(SET_IDS[f] || 'set-' + f); if (el) el.value = S.settings[f] ?? ''; });
+  $('set-temp').value = S.settings.temperature; $('set-topp').value = S.settings.top_p; $('set-rep').value = S.settings.repeat_penalty;
+  $('set-key').value = getKey(); updateRangeLabels();
+}
+function updateRangeLabels(){ $('v-temp').textContent = $('set-temp').value; $('v-topp').textContent = $('set-topp').value; $('v-rep').textContent = $('set-rep').value; }
+['set-temp','set-topp','set-rep'].forEach(id => $(id).addEventListener('input', updateRangeLabels));
+function saveSettings(){
+  SET_FIELDS.forEach(f => { const el = $(SET_IDS[f] || 'set-' + f); if (el) S.settings[f] = el.value.trim(); });
+  S.settings.temperature = Number($('set-temp').value); S.settings.top_p = Number($('set-topp').value); S.settings.repeat_penalty = Number($('set-rep').value);
+  ['chatModel','visionModel','imageModel','videoModel'].forEach(f => { if (!S.settings[f]) S.settings[f] = DEFAULT_SETTINGS[f]; });
+  const key = $('set-key').value.trim();
+  if (key) localStorage.setItem(K.key, key); else localStorage.removeItem(K.key);
+  store(K.settings, S.settings); renderProviderBadge(); log('Settings saved' + (key ? ' (key stored in this browser only).' : '.'), 'ok'); toast('Settings saved');
+}
+function forgetKey(){ localStorage.removeItem(K.key); $('set-key').value = ''; renderProviderBadge(); log('DashScope key removed from this browser.'); toast('Key forgotten'); }
+function toggleKeyVis(){ const k = $('set-key'); k.type = k.type === 'password' ? 'text' : 'password'; }
+function renderProviderBadge(){
+  const p = S.settings.provider, ok = providerReady();
+  const label = p === 'dashscope' ? `QWEN ${S.settings.region === 'cn' ? 'CN' : 'INTL'}${S.settings.conn === 'proxy' ? ' via proxy' : ''}` : p === 'ollama' ? 'OLLAMA' : 'OFFLINE';
+  const b = $('provider-badge'); b.textContent = label + (ok ? ' ●' : ' ○'); b.className = 'badge ' + (ok ? 'ok' : 'warn');
+  const hp = $('home-provider-pill'); hp.textContent = ok ? label.toLowerCase() + ' ready' : (p === 'offline' ? 'offline mode' : 'needs setup'); hp.className = 'pill ' + (ok ? 'ok' : 'warn');
+}
+function testRow(name, ok, msg){ const r = $('test-results'); r.insertAdjacentHTML('afterbegin', `<span>${esc(name)}</span><span class="${ok===true?'':'muted'}" style="color:${ok===true?'var(--success)':ok===false?'var(--danger-color)':'var(--warn)'}">${esc(msg)}</span>`); }
+async function testChatConn(){ saveSettings(); testRow('Chat', null, 'testing…'); try { const t = await aiChat([{role:'user', content:'Reply with exactly: setup-ok'}], {maxTokens:16}); testRow('Chat', /setup-ok/i.test(t), t.slice(0, 80)); } catch(e) { testRow('Chat', false, e.message === 'offline' ? 'Provider is Offline' : netErr(e)); } }
+async function testImageConn(){ saveSettings(); try { const id = await dsCreateTask('/services/aigc/text2image/image-synthesis', {model:S.settings.imageModel, input:{prompt:'a tiny blue rocket, flat illustration'}, parameters:{size:'1024*1024', n:1}}); testRow('Image', true, 'task accepted: ' + id); } catch(e) { testRow('Image', false, netErr(e)); } }
+async function testVideoConn(){ saveSettings(); try { const id = await dsCreateTask('/services/aigc/video-generation/video-synthesis', {model:S.settings.videoModel, input:{prompt:'a rocket lifting off at dawn'}}); testRow('Video', true, 'task accepted: ' + id + ' (this one will render and count toward usage)'); } catch(e) { testRow('Video', false, netErr(e)); } }
+async function testOllama(){ saveSettings(); try { const d = await jsonFetch(S.settings.ollamaUrl.replace(/\/+$/, '') + '/api/tags'); testRow('Ollama', true, 'models: ' + (d.models || []).map(m => m.name).join(', ')); } catch(e) { testRow('Ollama', false, netErr(e)); } }
+async function testProxy(){ saveSettings(); try { const d = await jsonFetch((S.settings.proxyUrl || '').replace(/\/+$/, '') + '/health'); testRow('Proxy', true, `ok · server key ${d.envKey ? 'set' : 'not set'}${d.tokenRequired ? ' · token required' : ''}`); } catch(e) { testRow('Proxy', false, netErr(e)); } }
+
+function renderPersona(){ $('persona-badge').textContent = `PERSONA: ${persona.name}`; $('set-persona-name').textContent = persona.name; }
+function openPersonaModal(){
+  const sel = $('persona-preset');
+  sel.innerHTML = Object.keys(PERSONA_PRESETS).map(k => `<option value="${k}">${k === 'custom' ? 'Custom' : esc(PERSONA_PRESETS[k].name)}</option>`).join('');
+  sel.value = persona.preset || 'custom'; $('persona-name').value = persona.name; $('persona-style').value = persona.style || '';
+  openModal('personaModal');
+}
+function loadPreset(k){ if (k === 'custom') return; $('persona-name').value = PERSONA_PRESETS[k].name; $('persona-style').value = PERSONA_PRESETS[k].style; }
+function savePersona(){
+  const name = $('persona-name').value.trim(); if (!name) { alert('Give the persona a name.'); return; }
+  const style = $('persona-style').value.trim(); let preset = $('persona-preset').value; const pr = PERSONA_PRESETS[preset];
+  if (preset !== 'custom' && (pr.name !== name || pr.style !== style)) preset = 'custom';
+  persona = {preset, name, style}; store(K.persona, persona); renderPersona(); closeModal('personaModal'); log(`Persona set to: ${name}`, 'ok');
+}
+function applySkin(s){
+  if (s === 'default') document.body.removeAttribute('data-skin'); else document.body.setAttribute('data-skin', s);
+  document.querySelectorAll('[data-skin-btn]').forEach(b => b.classList.toggle('active', b.dataset.skinBtn === s));
+  const m = document.querySelector('meta[name=theme-color]'); if (m) m.content = getComputedStyle(document.body).getPropertyValue('--bg-color').trim() || '#0d0e14';
+}
+function setSkin(s){ currentSkin = s; localStorage.setItem(K.skin, s); applySkin(s); log(`Skin switched to: ${s}`); }
+function toggleSkin(){ const sk = ['default','nova','high-contrast','retro']; setSkin(sk[(sk.indexOf(currentSkin) + 1) % sk.length]); }
+
+/* =========================================================
+   Backup / import / Google Drive
+   ========================================================= */
+function backupObject(){
+  return {app:'Project Commander', version:'merged-2026-10-03', exported:new Date().toISOString(), projects:S.projects, agents:S.agents, activeAgent:activeAgentId,
+    persona, skin:currentSkin, chat:S.chat, health:S.health, gallery:S.gallery, settings:Object.assign({}, S.settings, {proxyToken:''})};
+}
+function downloadBlob(data, name, type){ const url = URL.createObjectURL(new Blob([data], {type})); const a = document.createElement('a'); a.href = url; a.download = name; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(url), 2000); }
+function downloadBackup(){ downloadBlob(JSON.stringify(backupObject(), null, 2), `project-commander-backup-${new Date().toISOString().slice(0, 10)}.json`, 'application/json'); log('State backup exported to disk (API key not included).', 'ok'); }
+function restoreBackup(b){
+  if (!b || (b.app !== 'Project Commander' && !Array.isArray(b))) throw new Error('Not a Project Commander backup');
+  if (Array.isArray(b)) { b.forEach(f => addProject(`Finish ${f.name || 'file'}`, f.path || '')); return; } // old nova_backup.json (file list)
+  if (Array.isArray(b.projects)) S.projects = b.projects; if (Array.isArray(b.agents) && b.agents.length) S.agents = b.agents;
+  if (b.activeAgent) activeAgentId = b.activeAgent; if (b.persona) persona = b.persona; if (b.skin) currentSkin = b.skin;
+  if (Array.isArray(b.chat)) S.chat = b.chat; if (b.health) S.health = Object.assign({appointments:[], logs:[]}, b.health); if (Array.isArray(b.gallery)) S.gallery = b.gallery;
+  if (b.settings) S.settings = Object.assign({}, DEFAULT_SETTINGS, b.settings, {proxyToken:S.settings.proxyToken});
+  persist(); persistAgents(); persistChat(); persistHealth(); persistGallery(); store(K.persona, persona); localStorage.setItem(K.skin, currentSkin); store(K.settings, S.settings);
+  applySkin(currentSkin); fillSettings(); renderAll(); renderChat(); log('Backup restored.', 'ok');
+}
+$('import-file').addEventListener('change', async e => { const f = e.target.files[0]; if (!f) return; try { restoreBackup(JSON.parse(await f.text())); toast('Backup imported'); } catch(err) { alert('Import failed: ' + err.message); } e.target.value=''; });
+function loadScript(src){ return new Promise((res, rej) => { if (document.querySelector(`script[src="${src}"]`)) return res(); const s = document.createElement('script'); s.src = src; s.async = true; s.onload = res; s.onerror = () => rej(new Error('Could not load ' + src)); document.head.appendChild(s); }); }
+let driveToken = null, driveTokenExp = 0;
+async function getDriveToken(){
+  const cid = (S.settings.driveClientId || $('set-driveClient').value || '').trim();
+  if (!cid) { showTab('settings'); throw new Error('Add your Google OAuth Client ID in Settings → Backup & Google Drive first.'); }
+  if (driveToken && Date.now() < driveTokenExp) return driveToken;
+  await loadScript('https://accounts.google.com/gsi/client');
+  return new Promise((res, rej) => {
+    const tc = google.accounts.oauth2.initTokenClient({client_id:cid, scope:'https://www.googleapis.com/auth/drive.file',
+      callback:r => { if (r.error) return rej(new Error(r.error_description || r.error)); driveToken = r.access_token; driveTokenExp = Date.now() + (Number(r.expires_in || 3000) - 60) * 1000; res(driveToken); },
+      error_callback:e => rej(new Error(e.message || e.type || 'OAuth cancelled'))});
+    tc.requestAccessToken();
+  });
+}
+function driveStatus(m){ $('drive-status').textContent = m; log(m); }
+async function driveSaveBackup(){
+  try {
+    const token = await getDriveToken(); driveStatus('Uploading backup to Google Drive…');
+    const boundary = 'pc' + uid(), name = `project-commander-backup-${new Date().toISOString().replace(/[:.]/g, '-').slice(0, 19)}.json`;
+    const body = `--${boundary}\r\nContent-Type: application/json; charset=UTF-8\r\n\r\n${JSON.stringify({name, mimeType:'application/json', description:'Project Commander backup'})}\r\n--${boundary}\r\nContent-Type: application/json\r\n\r\n${JSON.stringify(backupObject())}\r\n--${boundary}--`;
+    const r = await jsonFetch('https://www.googleapis.com/upload/drive/v3/files?uploadType=multipart&fields=id,name', {method:'POST', headers:{Authorization:'Bearer ' + token, 'Content-Type':'multipart/related; boundary=' + boundary}, body});
+    driveStatus(`Saved to Drive: ${r.name}`); $('btnDrive').textContent = '☁️ Drive: Saved'; toast('Saved to Google Drive');
+  } catch(e) { driveStatus('Drive: ' + e.message); toast(e.message); }
+}
+async function driveLoadBackup(){
+  try {
+    const token = await getDriveToken(); driveStatus('Looking for the latest backup…');
+    const q = encodeURIComponent("name contains 'project-commander-backup' and trashed = false");
+    const list = await jsonFetch(`https://www.googleapis.com/drive/v3/files?q=${q}&orderBy=createdTime desc&pageSize=1&fields=files(id,name,createdTime)`, {headers:{Authorization:'Bearer ' + token}});
+    const f = list.files && list.files[0]; if (!f) { driveStatus('No backups found in Drive (only files created by this app are visible).'); return; }
+    if (!confirm(`Restore ${f.name}? This replaces current data.`)) return;
+    const data = await jsonFetch(`https://www.googleapis.com/drive/v3/files/${f.id}?alt=media`, {headers:{Authorization:'Bearer ' + token}});
+    restoreBackup(data); driveStatus(`Restored ${f.name}`);
+  } catch(e) { driveStatus('Drive: ' + e.message); toast(e.message); }
+}
+const toggleDrive = driveSaveBackup;
+function factoryReset(){
+  if (!confirm('Erase ALL Project Commander data in this browser (projects, agents, chat, health, settings, key)?')) return;
+  Object.values(K).forEach(k => localStorage.removeItem(k)); ['commander_projects', 'pc_dashscope_key'].forEach(k => localStorage.removeItem(k));
+  try { indexedDB.deleteDatabase('project_commander'); } catch(e) {}
+  location.reload();
+}
+function updateStorageUsed(){ let n = 0; for (let i = 0; i < localStorage.length; i++) { const k = localStorage.key(i); n += (localStorage.getItem(k) || '').length + k.length; } $('storage-used').textContent = `${(n / 1024).toFixed(1)} KB in localStorage, ${S.apps.length} installed app(s) in IndexedDB`; }
+
+/* =========================================================
+   Init
+   ========================================================= */
+function renderAll(){ renderProjects(); renderUnfinished(); renderAgents(); updateStatus(); }
+function init(){
+  applySkin(currentSkin); renderPersona(); fillSettings(); renderProviderBadge(); applyAvatar();
+  S.log.forEach(renderLogEntry);
+  renderAll(); renderChatHeader(); renderChat(); renderGallery(); renderHealth(); renderScan(); refreshApps();
+  log(`System initialized. Persona: ${persona.name}.`);
+  const open = S.projects.filter(p => p.status !== 'Finished');
+  log(open.length ? `${open.length} unfinished project(s): ${open.map(p => p.name).join(', ')}` : 'No unfinished projects.');
+  if (!providerReady() && S.settings.provider !== 'offline') log('AI provider not configured: add your DashScope key in Settings.', 'warn');
+  const h = (location.hash || '').slice(1); if (h && $('tab-' + h)) showTab(h);
+}
+window.addEventListener('error', e => { try { log('Error: ' + e.message, 'err'); } catch(_) {} });
+init();
+</script>
+</body>
+</html>
