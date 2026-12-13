@@ -1,10 +1,45 @@
-# project-commander-2
-AI-powered project management tool with NOVA persona - organize, complete, and backup projects. Community-driven &amp; accessible for everyone.
+# Project Commander 2
 
-## First-run Setup Guide
+[![License: Apache 2.0](https://img.shields.io/badge/License-Apache_2.0-blue.svg)](LICENSE)
+[![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen.svg)](CONTRIBUTING.md)
 
-Open `launch.html` and follow the steps to enter an OpenRouter API key, choose a model, test chat, and finish setup. The key is held only in the current page's memory; it is not saved in browser storage and must be entered again after a reload. The selected model ID and guide visibility are saved in browser storage.
+**Project Commander 2** is an AI-powered project management tool built around the **NOVA** persona. It is designed to help people — especially those with ADHD and executive-function challenges — organize, complete, and back up projects without the usual friction.
 
-The setup page sends chat requests directly from the browser to OpenRouter. Use it only for private local testing, not on a public or shared site. A deployed app should send requests through a backend that reads `OPENROUTER_API_KEY` from its server-side environment; do not put real keys in source files or commit them.
+> Community-driven and accessible for everyone.
 
-The current setup guide supports OpenRouter chat only. Atlas image generation and Hugging Face are not configured by this page.
+## What's in this repository
+
+| Path | Purpose |
+|---|---|
+| `launch.html` | First-run setup guide: connect OpenRouter, choose a model, and test chat |
+| `cline-config.js` | Cline / OpenRouter configuration used by the setup flow |
+| `.devcontainer/` | Development container configuration |
+| `CONTRIBUTING.md` | How to contribute |
+| `CODE_OF_CONDUCT.md` | Community standards |
+
+The companion React Native app (Android and iOS) lives in [project-commander-2-app](https://github.com/rasmussenjustin02-dotcom/project-commander-2-app).
+
+## Quick start
+
+1. Open `launch.html` in a browser.
+2. Follow the setup steps: enter an OpenRouter API key, choose a model, and run a test chat.
+3. Finish setup and start organizing projects.
+
+### API key handling
+
+- The OpenRouter key is held only in the current page's memory. It is **not** saved in browser storage and must be re-entered after a reload.
+- The selected model ID and guide visibility are saved in browser storage.
+- The setup page sends chat requests directly from the browser to OpenRouter. Use it only for private local testing — not on a public or shared site.
+- A deployed app should send requests through a backend that reads `OPENROUTER_API_KEY` from its server-side environment. Never commit real keys to source control.
+
+## Contributing
+
+Contributions of all kinds are welcome — code, design feedback, testing, accessibility improvements, and documentation. Start with [CONTRIBUTING.md](CONTRIBUTING.md), and check the open issues for something to pick up.
+
+## Code of Conduct
+
+This project follows the [Contributor Covenant](CODE_OF_CONDUCT.md). Be kind, be respectful, and assume good intent.
+
+## License
+
+Released under the [Apache License 2.0](LICENSE).
